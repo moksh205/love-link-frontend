@@ -636,133 +636,56 @@ const [showNewPassword, setShowNewPassword] = useState(false);
   }
 
 
-  // if (otpPhase) {
-  //   return (
-  //     <div className="relative min-h-screen w-full overflow-hidden">
-  //       <div className="fixed inset-0 -z-10">
-  //         <Iridescence color={[0.4, 0.1, 0.5]} speed={1} amplitude={0.1} mouseReact={false} />
-  //       </div>
-  //       <ToastContainer position="top-right" autoClose={3000} transition={Bounce} theme="light" />
-  //       <div className="relative z-10 max-h-screen overflow-y-auto px-4 pt-20 pb-10">
-  //         <motion.div
-  //           initial={{ scale: 0.95, opacity: 0 }}
-  //           animate={{ scale: 1, opacity: 1 }}
-  //           transition={{ duration: 0.5 }}
-  //           className="w-full max-w-md mx-auto bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl p-6 sm:p-8"
-  //         >
-  //           <h2 className="text-2xl font-bold text-center text-white mb-6">Verify OTP</h2>
-  //           <input
-  //             type="text"
-  //             placeholder="Enter OTP"
-  //             value={enteredOtp}
-  //             onChange={(e) => setEnteredOtp(e.target.value)}
-  //             className="w-full mb-4 p-3 rounded-xl bg-white text-black placeholder-black outline-none"
-  //           />
-  //           <button
-  //             onClick={handleOtpVerification}
-  //             className="w-full py-3 bg-rose-600 text-white rounded-xl hover:bg-rose-700 transition"
-  //           >
-  //             Verify OTP
-  //           </button>
-
-  //           <div className="text-sm text-white/80 text-center mt-3">
-  //             Didn't receive OTP?{" "}
-  //             <span
-  //               className="underline cursor-pointer text-rose-300"
-  //               onClick={async () => {
-  //                 try {
-  //                   await axiosInstance.post("/users/resend-otp", { email: form.email });
-  //                   toast.success("OTP resent!");
-  //                 } catch {
-  //                   toast.error("Failed to resend OTP");
-  //                 }
-  //               }}
-  //             >
-  //               Resend OTP
-  //             </span>
-  //           </div>
-  //         </motion.div>
-  //       </div>
-  //     </div>
-  //   );
-  // }
-
-
-
-if (otpPhase) {
-  const [timer, setTimer] = useState(50);
-  const [canResend, setCanResend] = useState(false);
-
-  useEffect(() => {
-    if (timer > 0) {
-      const interval = setInterval(() => {
-        setTimer((prev) => prev - 1);
-      }, 1000);
-
-      return () => clearInterval(interval);
-    } else {
-      setCanResend(true);
-    }
-  }, [timer]);
-
-  const handleResend = async () => {
-    try {
-      await axiosInstance.post("/users/resend-otp", { email: form.email });
-      toast.success("OTP resent!");
-      setTimer(50);
-      setCanResend(false);
-    } catch {
-      toast.error("Failed to resend OTP");
-    }
-  };
-
-  return (
-    <div className="relative min-h-screen w-full overflow-hidden">
-      <div className="fixed inset-0 -z-10">
-        <Iridescence color={[0.4, 0.1, 0.5]} speed={1} amplitude={0.1} mouseReact={false} />
-      </div>
-      <ToastContainer position="top-right" autoClose={3000} transition={Bounce} theme="light" />
-      <div className="relative z-10 max-h-screen overflow-y-auto px-4 pt-20 pb-10">
-        <motion.div
-          initial={{ scale: 0.95, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          className="w-full max-w-md mx-auto bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl p-6 sm:p-8"
-        >
-          <h2 className="text-2xl font-bold text-center text-white mb-6">Verify OTP</h2>
-          <input
-            type="text"
-            placeholder="Enter OTP"
-            value={enteredOtp}
-            onChange={(e) => setEnteredOtp(e.target.value)}
-            className="w-full mb-4 p-3 rounded-xl bg-white text-black placeholder-black outline-none"
-          />
-          <button
-            onClick={handleOtpVerification}
-            className="w-full py-3 bg-rose-600 text-white rounded-xl hover:bg-rose-700 transition"
+  if (otpPhase) {
+    return (
+      <div className="relative min-h-screen w-full overflow-hidden">
+        <div className="fixed inset-0 -z-10">
+          <Iridescence color={[0.4, 0.1, 0.5]} speed={1} amplitude={0.1} mouseReact={false} />
+        </div>
+        <ToastContainer position="top-right" autoClose={3000} transition={Bounce} theme="light" />
+        <div className="relative z-10 max-h-screen overflow-y-auto px-4 pt-20 pb-10">
+          <motion.div
+            initial={{ scale: 0.95, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="w-full max-w-md mx-auto bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl p-6 sm:p-8"
           >
-            Verify OTP
-          </button>
+            <h2 className="text-2xl font-bold text-center text-white mb-6">Verify OTP</h2>
+            <input
+              type="text"
+              placeholder="Enter OTP"
+              value={enteredOtp}
+              onChange={(e) => setEnteredOtp(e.target.value)}
+              className="w-full mb-4 p-3 rounded-xl bg-white text-black placeholder-black outline-none"
+            />
+            <button
+              onClick={handleOtpVerification}
+              className="w-full py-3 bg-rose-600 text-white rounded-xl hover:bg-rose-700 transition"
+            >
+              Verify OTP
+            </button>
 
-          <div className="text-sm text-white/80 text-center mt-3">
-            {!canResend ? (
-              <span className="text-gray-400">
-                Resend OTP in {timer}s
-              </span>
-            ) : (
+            <div className="text-sm text-white/80 text-center mt-3">
+              Didn't receive OTP?{" "}
               <span
                 className="underline cursor-pointer text-rose-300"
-                onClick={handleResend}
+                onClick={async () => {
+                  try {
+                    await axiosInstance.post("/users/resend-otp", { email: form.email });
+                    toast.success("OTP resent!");
+                  } catch {
+                    toast.error("Failed to resend OTP");
+                  }
+                }}
               >
                 Resend OTP
               </span>
-            )}
-          </div>
-        </motion.div>
+            </div>
+          </motion.div>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden">
