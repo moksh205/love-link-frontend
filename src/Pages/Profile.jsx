@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-// import axiosInstance, { getUser } from "../utils/axios"; // Adjust path if needed
+ import axiosInstance, { getUser } from "../utils/axios"; // Adjust path if needed
 
 import EditProfileModal from "./EditProfileModal"; // Adjust path if needed
 import { motion } from "framer-motion";
