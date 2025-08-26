@@ -1,189 +1,189 @@
- import { useState } from "react";
- import { useNavigate } from "react-router-dom";
- import { toast, ToastContainer } from "react-toastify";
- import { FiArrowLeft } from "react-icons/fi";
- import { MdDelete } from "react-icons/md";
- import Iridescence from "../../components/Iridescence";
- import axiosInstance from "../../utils/axios";
- import "react-toastify/dist/ReactToastify.css";
+//  import { useState } from "react";
+//  import { useNavigate } from "react-router-dom";
+//  import { toast, ToastContainer } from "react-toastify";
+//  import { FiArrowLeft } from "react-icons/fi";
+//  import { MdDelete } from "react-icons/md";
+//  import Iridescence from "../../components/Iridescence";
+//  import axiosInstance from "../../utils/axios";
+//  import "react-toastify/dist/ReactToastify.css";
 
-export default function Photos({ back }) {
-  const navigate = useNavigate();
-  const [images, setImages] = useState([]);
+// export default function Photos({ back }) {
+//   const navigate = useNavigate();
+//   const [images, setImages] = useState([]);
 
-  const handleImageChange = (e) => {
-    const files = Array.from(e.target.files);
-    const newImages = files.slice(0, 6 - images.length).map((file) => ({
-      url: URL.createObjectURL(file),
-      file,
-    }));
-    setImages((prev) => [...prev, ...newImages]);
-  };
+//   const handleImageChange = (e) => {
+//     const files = Array.from(e.target.files);
+//     const newImages = files.slice(0, 6 - images.length).map((file) => ({
+//       url: URL.createObjectURL(file),
+//       file,
+//     }));
+//     setImages((prev) => [...prev, ...newImages]);
+//   };
 
-  const handleDelete = (index) => {
-    setImages((prev) => prev.filter((_, i) => i !== index));
-  };
+//   const handleDelete = (index) => {
+//     setImages((prev) => prev.filter((_, i) => i !== index));
+//   };
 
-  const collectProfileData = () => {
-  const lifestyle = JSON.parse(localStorage.getItem("profile_lifestyle") || "{}");
-  const interests = JSON.parse(localStorage.getItem("profile_interests") || "[]");
+//   const collectProfileData = () => {
+//   const lifestyle = JSON.parse(localStorage.getItem("profile_lifestyle") || "{}");
+//   const interests = JSON.parse(localStorage.getItem("profile_interests") || "[]");
 
-  return {
-    name: localStorage.getItem("profile_name"),
-    age: localStorage.getItem("profile_age"),
-    gender: localStorage.getItem("profile_gender"),
-    communicationStyle: interests[0] || "",
-    intellectualTurnOn: interests[1] || "",
-    loveLanguage: interests[2] || "",
-    weekendVibe: interests[3] || "",
-    relationshipGoal: lifestyle.relationshipGoal || "",
-    petPreference: lifestyle.petPreference || "",
-    partyStyle: lifestyle.partyStyle || "",
-    zodiacSign: lifestyle.zodiacSign || "",
-    about: "", // Optional: add field for "About"
-    branch: "", // Optional: add field for "Branch"
-  };
-};
+//   return {
+//     name: localStorage.getItem("profile_name"),
+//     age: localStorage.getItem("profile_age"),
+//     gender: localStorage.getItem("profile_gender"),
+//     communicationStyle: interests[0] || "",
+//     intellectualTurnOn: interests[1] || "",
+//     loveLanguage: interests[2] || "",
+//     weekendVibe: interests[3] || "",
+//     relationshipGoal: lifestyle.relationshipGoal || "",
+//     petPreference: lifestyle.petPreference || "",
+//     partyStyle: lifestyle.partyStyle || "",
+//     zodiacSign: lifestyle.zodiacSign || "",
+//     about: "", // Optional: add field for "About"
+//     branch: "", // Optional: add field for "Branch"
+//   };
+// };
 
-const convertToIsoDate = (dateStr) => {
-  if (!dateStr) return null;
-  const [day, month, year] = dateStr.split("-");
-  return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`; // "yyyy-MM-dd"
-};
+// const convertToIsoDate = (dateStr) => {
+//   if (!dateStr) return null;
+//   const [day, month, year] = dateStr.split("-");
+//   return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`; // "yyyy-MM-dd"
+// };
 
 
-  const getUser = () => {
-    const user = localStorage.getItem("user");
-    return user ? JSON.parse(user) : null;
-  };
+//   const getUser = () => {
+//     const user = localStorage.getItem("user");
+//     return user ? JSON.parse(user) : null;
+//   };
 
-  const submitProfile = async (withImages = true) => {
-    const user = getUser();
-    if (!user) {
-      //toast.error("User not found");
-      return;
-    }
+//   const submitProfile = async (withImages = true) => {
+//     const user = getUser();
+//     if (!user) {
+//       //toast.error("User not found");
+//       return;
+//     }
 
-    const profile = collectProfileData();
-    const formData = new FormData();
+//     const profile = collectProfileData();
+//     const formData = new FormData();
 
-    formData.append(
-      "profile",
-      new Blob([JSON.stringify(profile)], { type: "application/json" })
-    );
-    formData.append("userId", user);
+//     formData.append(
+//       "profile",
+//       new Blob([JSON.stringify(profile)], { type: "application/json" })
+//     );
+//     formData.append("userId", user);
 
-    if (withImages) {
-      images.forEach((img) => {
-        formData.append("images", img.file);
-      });
-    }
+//     if (withImages) {
+//       images.forEach((img) => {
+//         formData.append("images", img.file);
+//       });
+//     }
 
-    try {
-      await axiosInstance.post("/user-profiles", formData, {
-        headers: {
-          // Authorization: `Bearer ${getAccessToken()}`,
-          "Content-Type": "multipart/form-data",
-        },
-      });
+//     try {
+//       await axiosInstance.post("/user-profiles", formData, {
+//         headers: {
+//           // Authorization: `Bearer ${getAccessToken()}`,
+//           "Content-Type": "multipart/form-data",
+//         },
+//       });
 
-      //toast.success("🎉 Profile created successfully!");
-      localStorage.removeItem("profile_current_step");
-      setTimeout(() => navigate("/browse"), 1000);
-    } catch (err) {
-      //toast.error("Failed to create profile");
-      console.error(err);
-    }
-  };
+//       //toast.success("🎉 Profile created successfully!");
+//       localStorage.removeItem("profile_current_step");
+//       setTimeout(() => navigate("/browse"), 1000);
+//     } catch (err) {
+//       //toast.error("Failed to create profile");
+//       console.error(err);
+//     }
+//   };
 
-  const handleSubmit = () => {
-    if (images.length === 0) {
-      //toast.error("Add at least 1 photo or skip.");
-      return;
-    }
-    submitProfile(true);
-  };
+//   const handleSubmit = () => {
+//     if (images.length === 0) {
+//       //toast.error("Add at least 1 photo or skip.");
+//       return;
+//     }
+//     submitProfile(true);
+//   };
 
-  const handleSkip = () => {
-    submitProfile(false);
-  };
+//   const handleSkip = () => {
+//     submitProfile(false);
+//   };
 
-  return (
-    <div className="relative min-h-screen w-full overflow-hidden">
-      <div className="fixed inset-0 -z-10">
-        <Iridescence color={[0.4, 0.1, 0.5]} speed={1} amplitude={0.1} mouseReact={false} />
-      </div>
+//   return (
+//     <div className="relative min-h-screen w-full overflow-hidden">
+//       <div className="fixed inset-0 -z-10">
+//         <Iridescence color={[0.4, 0.1, 0.5]} speed={1} amplitude={0.1} mouseReact={false} />
+//       </div>
 
-      <ToastContainer />
+//       <ToastContainer />
 
-      <button onClick={back} className="absolute top-4 left-4 text-white text-xl z-20">
-        <FiArrowLeft size={24} />
-      </button>
+//       <button onClick={back} className="absolute top-4 left-4 text-white text-xl z-20">
+//         <FiArrowLeft size={24} />
+//       </button>
 
-      <div className="w-full max-w-md mx-auto mt-20 sm:mt-24 bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl p-6 sm:p-8 relative z-10">
-        <h2 className="text-2xl font-bold text-white text-center mb-2">
-          Add your recent pics
-        </h2>
-        <p className="text-sm text-white/90 text-center mb-6">
-          Add up to 6 photos for your profile.
-        </p>
+//       <div className="w-full max-w-md mx-auto mt-20 sm:mt-24 bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl p-6 sm:p-8 relative z-10">
+//         <h2 className="text-2xl font-bold text-white text-center mb-2">
+//           Add your recent pics
+//         </h2>
+//         <p className="text-sm text-white/90 text-center mb-6">
+//           Add up to 6 photos for your profile.
+//         </p>
 
-        <div className="grid grid-cols-3 gap-3">
-          {images.map((img, i) => (
-            <div key={i} className="relative w-full aspect-[3/4] rounded-lg overflow-hidden border border-rose-300 bg-gray-100">
-              <img src={img.url} alt={`img-${i}`} className="w-full h-full object-cover" />
-              <button
-                onClick={() => handleDelete(i)}
-                className="absolute top-1 right-1 p-1 rounded-full bg-white/90 text-rose-600 hover:text-red-600 shadow"
-              >
-                <MdDelete size={20} />
-              </button>
-            </div>
-          ))}
+//         <div className="grid grid-cols-3 gap-3">
+//           {images.map((img, i) => (
+//             <div key={i} className="relative w-full aspect-[3/4] rounded-lg overflow-hidden border border-rose-300 bg-gray-100">
+//               <img src={img.url} alt={`img-${i}`} className="w-full h-full object-cover" />
+//               <button
+//                 onClick={() => handleDelete(i)}
+//                 className="absolute top-1 right-1 p-1 rounded-full bg-white/90 text-rose-600 hover:text-red-600 shadow"
+//               >
+//                 <MdDelete size={20} />
+//               </button>
+//             </div>
+//           ))}
 
-          {images.length < 6 &&
-            Array.from({ length: 6 - images.length }).map((_, i) => (
-              <label
-                key={`upload-${i}`}
-                htmlFor="image-upload"
-                className="flex items-center justify-center aspect-[3/4] rounded-lg bg-white/30 border border-dashed border-rose-400 cursor-pointer hover:bg-rose-100 transition"
-              >
-                <span className="text-rose-600 font-bold text-2xl">+</span>
-              </label>
-            ))}
+//           {images.length < 6 &&
+//             Array.from({ length: 6 - images.length }).map((_, i) => (
+//               <label
+//                 key={`upload-${i}`}
+//                 htmlFor="image-upload"
+//                 className="flex items-center justify-center aspect-[3/4] rounded-lg bg-white/30 border border-dashed border-rose-400 cursor-pointer hover:bg-rose-100 transition"
+//               >
+//                 <span className="text-rose-600 font-bold text-2xl">+</span>
+//               </label>
+//             ))}
 
-          <input
-            id="image-upload"
-            type="file"
-            accept="image/*"
-            onChange={handleImageChange}
-            className="hidden"
-            multiple
-          />
-        </div>
+//           <input
+//             id="image-upload"
+//             type="file"
+//             accept="image/*"
+//             onChange={handleImageChange}
+//             className="hidden"
+//             multiple
+//           />
+//         </div>
 
-        <button
-          onClick={handleSubmit}
-          disabled={images.length === 0}
-          className={`mt-6 w-full py-3 rounded-full font-semibold transition text-center ${
-            images.length > 0
-              ? "bg-rose-600 text-white hover:bg-rose-700"
-              : "bg-gray-300 text-gray-500 cursor-not-allowed"
-          }`}
-        >
-          Finish
-        </button>
+//         <button
+//           onClick={handleSubmit}
+//           disabled={images.length === 0}
+//           className={`mt-6 w-full py-3 rounded-full font-semibold transition text-center ${
+//             images.length > 0
+//               ? "bg-rose-600 text-white hover:bg-rose-700"
+//               : "bg-gray-300 text-gray-500 cursor-not-allowed"
+//           }`}
+//         >
+//           Finish
+//         </button>
 
-        <button
-          onClick={handleSkip}
-          className="mt-3 w-full text-sm text-white/80 underline hover:text-white/100 transition"
-        >
-          Skip for now
-        </button>
-      </div>
-    </div>
-  );
-}
+//         <button
+//           onClick={handleSkip}
+//           className="mt-3 w-full text-sm text-white/80 underline hover:text-white/100 transition"
+//         >
+//           Skip for now
+//         </button>
+//       </div>
+//     </div>
+//   );
+// }
 
 
 import { useState } from "react";
