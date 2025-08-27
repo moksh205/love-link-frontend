@@ -1,27 +1,41 @@
 import { motion } from "framer-motion";
+import { FaHeart } from "react-icons/fa";
 
 export default function Loading() {
+  const hearts = Array.from({ length: 6 });
+
   return (
     <div className="flex justify-center items-center h-screen bg-transparent">
-      <motion.div
-        className="relative flex items-center justify-center"
-        initial={{ scale: 0.8, opacity: 0.5 }}
-        animate={{
-          scale: [0.8, 1.2, 0.8],
-          opacity: [0.5, 1, 0.5],
-        }}
-        transition={{
-          duration: 1.5,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      >
-        {/* Glowing background circle */}
-        <div className="absolute h-20 w-20 rounded-full bg-blue-500 blur-xl opacity-60"></div>
+      <div className="relative flex items-center justify-center">
+        {hearts.map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute"
+            initial={{ y: 0, opacity: 0 }}
+            animate={{
+              y: [0, -40, -80],
+              opacity: [0, 1, 0],
+              scale: [0.8, 1.2, 0.8],
+            }}
+            transition={{
+              duration: 2,
+              repeat: Infinity,
+              delay: i * 0.3,
+              ease: "easeInOut",
+            }}
+          >
+            <FaHeart className="text-pink-500 text-2xl" />
+          </motion.div>
+        ))}
 
-        {/* Main orb */}
-        <div className="h-12 w-12 rounded-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 shadow-lg shadow-blue-500/50"></div>
-      </motion.div>
+        {/* Central pulsing heart */}
+        <motion.div
+          animate={{ scale: [1, 1.2, 1] }}
+          transition={{ duration: 1, repeat: Infinity }}
+        >
+          <FaHeart className="text-red-500 text-5xl drop-shadow-lg" />
+        </motion.div>
+      </div>
     </div>
   );
 }
