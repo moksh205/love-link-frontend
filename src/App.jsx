@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { useEffect } from "react";
 import WelcomePage from "./Pages/WelcomePage";
 import FeaturesPage from "./Pages/FeaturesPage";
 import LoginSignup from "./Pages/LoginSignup";
