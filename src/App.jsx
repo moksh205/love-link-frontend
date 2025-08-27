@@ -30,6 +30,7 @@ import PWAInstallPrompt from "./components/PWAInstallPrompt";
 import { Analytics } from "@vercel/analytics/react";
 
 import Iridescence from "./components/Iridescence"; // ✅ global background
+import { ensureCsrfToken } from "./utils/csrf";
 
 function AppRoutes() {
   const location = useLocation();
@@ -87,6 +88,10 @@ function AppRoutes() {
 }
 
 function App() {
+  useEffect(() => {
+    // Initialize CSRF token when app starts
+    ensureCsrfToken();
+  }, []);
   return (
     <div className="relative w-full h-screen overflow-hidden">
       {/* ✅ Global background once */}
