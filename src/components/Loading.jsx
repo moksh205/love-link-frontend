@@ -1,40 +1,40 @@
 import { motion } from "framer-motion";
-import { FaHeart } from "react-icons/fa";
 
 export default function Loading() {
-  const hearts = Array.from({ length: 6 });
-
   return (
-    <div className="flex justify-center items-center h-screen bg-transparent">
+    <div className="flex justify-center items-center h-screen w-full bg-gradient-to-br from-pink-200/40 via-white/30 to-blue-200/40 backdrop-blur-2xl">
       <div className="relative flex items-center justify-center">
-        {hearts.map((_, i) => (
+        {/* Floating Hearts */}
+        {[...Array(5)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute"
             initial={{ y: 0, opacity: 0 }}
-            animate={{
-              y: [0, -40, -80],
-              opacity: [0, 1, 0],
-              scale: [0.8, 1.2, 0.8],
-            }}
+            animate={{ y: [0, -30, 0], opacity: [0, 1, 0] }}
             transition={{
               duration: 2,
               repeat: Infinity,
-              delay: i * 0.3,
+              delay: i * 0.4,
               ease: "easeInOut",
             }}
+            className="absolute text-pink-500 text-3xl"
+            style={{
+              left: `${i * 20 - 40}px`,
+              top: `${Math.random() * 40 - 20}px`,
+            }}
           >
-            <FaHeart className="text-pink-500 text-2xl" />
+            ❤️
           </motion.div>
         ))}
 
-        {/* Central pulsing heart */}
+        {/* Glassmorphic Spinner */}
         <motion.div
-          animate={{ scale: [1, 1.2, 1] }}
-          transition={{ duration: 1, repeat: Infinity }}
-        >
-          <FaHeart className="text-red-500 text-5xl drop-shadow-lg" />
-        </motion.div>
+          className="w-20 h-20 rounded-full border-4 border-pink-400 border-t-transparent"
+          animate={{ rotate: 360 }}
+          transition={{ repeat: Infinity, duration: 1.2, ease: "linear" }}
+          style={{
+            boxShadow: "0 8px 20px rgba(255, 105, 180, 0.3)",
+          }}
+        />
       </div>
     </div>
   );
