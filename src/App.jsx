@@ -29,7 +29,6 @@ import NotFound from "./components/NotFound";
 import { getUser } from "./utils/axios";
 
 import PWAInstallPrompt from "./components/PWAInstallPrompt";
-import { Analytics } from "@vercel/analytics/react";
 
 import Iridescence from "./components/Iridescence"; // ✅ global background
 import { ensureCsrfToken } from "./utils/csrf";
@@ -110,7 +109,7 @@ function App() {
       <AppRoutes />
 
       {/* Global components */}
-      <Analytics />
+     
       <ToastContainer position="top-center" autoClose={2000} />
       <PWAInstallPrompt />
     </div>
