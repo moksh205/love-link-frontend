@@ -1,5 +1,6 @@
 import axios from "axios";
 import { toast } from "react-toastify";
+import { ensureCsrfToken, getCsrfTokenFromCookie } from "./csrf";
 
 const BASE_URL = "https://love-link-1755966442032.azurewebsites.net/api";
 // let accessToken = localStorage.getItem("accessToken") || null;
@@ -8,6 +9,25 @@ const axiosInstance = axios.create({
   baseURL: BASE_URL,
   withCredentials: true, // Important for sending cookies (refresh token)
 });
+
+// ADD THE REQUEST INTERCEPTOR HERE (new code)
+axiosInstance.interceptors.request.use(
+  async (config) => {
+    if (['post', 'put', 'patch', 'delete'].includes(config.method?.toLowerCase())) {
+      let csrfToken = getCsrfTokenFromCookie();
+      if (!csrfToken) {
+        csrfToken = await ensureCsrfToken();
+      }
+      if (csrfToken) {
+        config.headers['X-XSRF-TOKEN'] = csrfToken;
+      }
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+
 
 // Inject token into every request
 // axiosInstance.interceptors.request.use(
@@ -142,6 +162,19 @@ axiosInstance.interceptors.response.use(
   },
   async (error) => {
     const originalRequest = error.config;
+
+    // Handle CSRF token errors
+    if (error.response?.status === 403 && 
+        error.response?.data?.message?.includes('CSRF')) {
+      
+      // Fetch new CSRF token and retry
+      const newToken = await ensureCsrfToken();
+      if (newToken && !originalRequest._csrfRetry) {
+        originalRequest._csrfRetry = true;
+        originalRequest.headers['X-XSRF-TOKEN'] = newToken;
+        return axiosInstance(originalRequest);
+      }
+    }
 
     // ✅ Only retry if not already retried and not from refresh/login/verify-otp
     const shouldRetry =
