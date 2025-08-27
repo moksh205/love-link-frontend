@@ -76,8 +76,6 @@
 //   );
 // }
 
-
-
 import { useState } from "react";
 
 export default function ProfileModal({ profile, onClose }) {
@@ -85,19 +83,10 @@ export default function ProfileModal({ profile, onClose }) {
 
   if (!profile) return null;
 
- const images = profile.images && profile.images.length > 0
-    ? profile.images
-    : ["/default-profile.png"]; // fallback image
-
-  // ✅ Always map backend image paths to absolute URLs
-  // const images =
-  //   Array.isArray(profile.images) && profile.images.length > 0
-  //     ? profile.images.map((img) =>
-  //         img.startsWith("http")
-  //           ? img
-  //           : ${process.env.NEXT_PUBLIC_API_URL || ""}/${img}
-  //       )
-  //     : ["/default-profile.png"];
+  const images =
+    profile.images && profile.images.length > 0
+      ? profile.images
+      : ["/default-profile.png"]; // fallback image
 
   const handleImageClick = (e) => {
     const bounds = e.currentTarget.getBoundingClientRect();
@@ -115,9 +104,9 @@ export default function ProfileModal({ profile, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center">
+    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center">
       <div
-        className="relative w-[90%] max-w-md h-[80vh] rounded-3xl overflow-hidden shadow-2xl cursor-pointer"
+        className="relative w-[90%] max-w-md h-[65vh] rounded-2xl overflow-hidden shadow-2xl cursor-pointer"
         onClick={handleImageClick}
       >
         {/* Background Image */}
@@ -131,8 +120,8 @@ export default function ProfileModal({ profile, onClose }) {
         />
 
         {/* Info Section */}
-        <div className="absolute bottom-0 w-full bg-gradient-to-t from-black/70 via-black/40 to-transparent backdrop-blur-md p-6 text-white z-10">
-          <h2 className="text-2xl font-bold drop-shadow-lg">
+        <div className="absolute bottom-0 w-full bg-gradient-to-t from-black/70 via-black/40 to-transparent backdrop-blur-md p-5 text-white z-10">
+          <h2 className="text-xl font-bold drop-shadow-lg">
             {profile?.name || "Unknown"}, {profile?.age || ""}
           </h2>
           <p className="text-sm mt-1 text-white/90">{profile?.bio || ""}</p>
@@ -142,7 +131,7 @@ export default function ProfileModal({ profile, onClose }) {
             {(profile?.interests || []).map((tag, i) => (
               <span
                 key={i}
-                className="text-xs bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm"
+                className="text-xs bg-white/20 px-2 py-1 rounded-full backdrop-blur-sm"
               >
                 {tag}
               </span>
@@ -151,7 +140,7 @@ export default function ProfileModal({ profile, onClose }) {
 
           {/* About Section */}
           {profile?.about && (
-            <div className="mt-4 bg-white/10 text-white/90 text-sm p-4 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
+            <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
               <h3 className="font-semibold mb-1">✨ About Me:</h3>
               <p>{profile.about}</p>
             </div>
@@ -161,7 +150,7 @@ export default function ProfileModal({ profile, onClose }) {
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 z-20 text-white text-xl bg-black/50 hover:bg-black/70 rounded-full w-9 h-9 flex items-center justify-center shadow-lg backdrop-blur-sm"
+          className="absolute top-3 right-3 z-20 text-white text-xl bg-black/50 hover:bg-black/70 rounded-full w-8 h-8 flex items-center justify-center shadow-lg backdrop-blur-sm"
         >
           ✕
         </button>
