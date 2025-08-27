@@ -10,7 +10,6 @@ import Chat from "./Pages/Chat";
 import Profile from "./Pages/Profile";
 import MatchesPage from "./Pages/Matches";
 import Layout from "./Layout";
-import { useEffect } from "react";
 
 
 import AdminDashboard from "./Pages/Admin/AdminDashboard";
