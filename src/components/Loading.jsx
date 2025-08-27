@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 
 export default function Loading() {
   return (
-    <div className="flex justify-center items-center h-screen w-full">
+    <div className="flex justify-center items-center h-screen w-full bg-transparent">
       <div className="relative flex items-center justify-center">
         {/* Floating Hearts */}
         {[...Array(5)].map((_, i) => (
