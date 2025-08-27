@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 
 export default function Loading() {
   return (
-    <div className="flex justify-center items-center h-screen w-full bg-gradient-to-br from-pink-200/40 via-white/30 to-blue-200/40 backdrop-blur-2xl">
+    <div className="flex justify-center items-center h-screen w-full bg-gradient-to-br from-pink-300 via-white to-blue-300">
       <div className="relative flex items-center justify-center">
         {/* Floating Hearts */}
         {[...Array(5)].map((_, i) => (
@@ -26,13 +26,13 @@ export default function Loading() {
           </motion.div>
         ))}
 
-        {/* Glassmorphic Spinner */}
+        {/* Spinner */}
         <motion.div
-          className="w-20 h-20 rounded-full border-4 border-pink-400 border-t-transparent"
+          className="w-20 h-20 rounded-full border-4 border-pink-500 border-t-transparent"
           animate={{ rotate: 360 }}
           transition={{ repeat: Infinity, duration: 1.2, ease: "linear" }}
           style={{
-            boxShadow: "0 8px 20px rgba(255, 105, 180, 0.3)",
+            boxShadow: "0 8px 20px rgba(255, 105, 180, 0.4)",
           }}
         />
       </div>
