@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import WelcomePage from "./Pages/WelcomePage";
 import FeaturesPage from "./Pages/FeaturesPage";
 import LoginSignup from "./Pages/LoginSignup";
@@ -88,22 +88,25 @@ function AppRoutes() {
 
 function App() {
   return (
-    <Router>
+    <div className="relative w-full h-screen overflow-hidden">
       {/* ✅ Global background once */}
-      <div className="relative w-full h-screen overflow-hidden">
-        <div className="fixed inset-0 -z-10">
-          <Iridescence color={[0.4, 0.1, 0.5]} speed={1} amplitude={0.1} mouseReact={false} />
-        </div>
-
-        {/* Routes */}
-        <AppRoutes />
-
-        {/* Global components */}
-        <Analytics />
-        <ToastContainer position="top-center" autoClose={2000} />
-        <PWAInstallPrompt />
+      <div className="fixed inset-0 -z-10">
+        <Iridescence
+          color={[0.4, 0.1, 0.5]}
+          speed={1}
+          amplitude={0.1}
+          mouseReact={false}
+        />
       </div>
-    </Router>
+
+      {/* Routes */}
+      <AppRoutes />
+
+      {/* Global components */}
+      <Analytics />
+      <ToastContainer position="top-center" autoClose={2000} />
+      <PWAInstallPrompt />
+    </div>
   );
 }
 
