@@ -3,7 +3,7 @@
 // import { toast, ToastContainer, Bounce } from "react-toastify";
 // import { FiArrowLeft } from "react-icons/fi";
 // import TypingText from "../../components/TypingText";
-// import Iridescence from "../../components/Iridescence";
+// 
 // import "react-toastify/dist/ReactToastify.css";
 
 // export default function Name({ next, back }) {
@@ -93,7 +93,7 @@ import { motion } from "framer-motion";
 import { toast, ToastContainer, Bounce } from "react-toastify";
 import { FiArrowLeft } from "react-icons/fi";
 import TypingText from "../../components/TypingText";
-import Iridescence from "../../components/Iridescence";
+
 import "react-toastify/dist/ReactToastify.css";
 
 export default function Name({ next, back }) {
@@ -120,10 +120,7 @@ export default function Name({ next, back }) {
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden flex items-center justify-center px-4">
-      {/* Background */}
-      <div className="absolute inset-0 -z-10">
-        <Iridescence color={[0.4, 0.1, 0.5]} speed={1} amplitude={0.1} mouseReact={false} />
-      </div>
+      
 
       <ToastContainer position="top-right" autoClose={3000} transition={Bounce} theme="light" />
 

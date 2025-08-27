@@ -2,7 +2,7 @@
 // import { toast, ToastContainer, Bounce } from "react-toastify";
 // import { FiArrowLeft } from "react-icons/fi";
 // import { motion } from "framer-motion";
-// import Iridescence from "../../components/Iridescence";
+// 
 // import "react-toastify/dist/ReactToastify.css";
 
 // export default function AgeInput({ next, back }) {
@@ -94,7 +94,7 @@ import { useState, useEffect } from "react";
 import { toast, ToastContainer, Bounce } from "react-toastify";
 import { FiArrowLeft } from "react-icons/fi";
 import { motion } from "framer-motion";
-import Iridescence from "../../components/Iridescence";
+
 import "react-toastify/dist/ReactToastify.css";
 
 export default function AgeInput({ next, back }) {
@@ -130,15 +130,7 @@ export default function AgeInput({ next, back }) {
 
   return (
     <div className="relative min-h-screen w-full flex items-center justify-center px-4 overflow-hidden">
-      {/* Background */}
-      <div className="fixed inset-0 -z-10">
-        <Iridescence
-          color={[0.4, 0.1, 0.5]}
-          speed={1}
-          amplitude={0.1}
-          mouseReact={false}
-        />
-      </div>
+      
 
       <ToastContainer
         position="top-right"

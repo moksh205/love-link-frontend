@@ -3,7 +3,7 @@
 //  import { toast, ToastContainer } from "react-toastify";
 //  import { FiArrowLeft } from "react-icons/fi";
 //  import { MdDelete } from "react-icons/md";
-//  import Iridescence from "../../components/Iridescence";
+//  
 //  import axiosInstance from "../../utils/axios";
 //  import "react-toastify/dist/ReactToastify.css";
 
@@ -192,7 +192,7 @@ import { ToastContainer } from "react-toastify";
 import { FiArrowLeft } from "react-icons/fi";
 import { MdDelete } from "react-icons/md";
 import { motion } from "framer-motion";
-import Iridescence from "../../components/Iridescence";
+
 import axiosInstance from "../../utils/axios";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -361,10 +361,7 @@ const ALLOWED_TYPES = [
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden">
-      <div className="fixed inset-0 -z-10">
-        <Iridescence color={[0.4, 0.1, 0.5]} speed={1} amplitude={0.1} mouseReact={false} />
-      </div>
-
+      
       <ToastContainer />
 
       <button onClick={back} className="absolute top-4 left-4 text-white text-xl z-20">

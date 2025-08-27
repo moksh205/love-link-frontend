@@ -2,7 +2,7 @@
 // import Lottie from "lottie-react";
 // import loveRulesAnimation from "../../animations/warning.json";
 // import { FiArrowLeft } from "react-icons/fi";
-// import Iridescence from "../../components/Iridescence";
+// 
 // import { ToastContainer, toast, Bounce } from "react-toastify";
 // import "react-toastify/dist/ReactToastify.css";
 
@@ -88,7 +88,7 @@ import { motion } from "framer-motion";
 import Lottie from "lottie-react";
 import loveRulesAnimation from "../../animations/warning.json";
 import { FiArrowLeft } from "react-icons/fi";
-import Iridescence from "../../components/Iridescence";
+
 import { ToastContainer, Bounce } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -105,15 +105,7 @@ export default function Rules({ next, back }) {
 
   return (
     <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden px-4">
-      {/* Iridescent Background */}
-      <div className="fixed inset-0 -z-10">
-        <Iridescence
-          color={[0.4, 0.1, 0.5]}
-          speed={1}
-          amplitude={0.1}
-          mouseReact={false}
-        />
-      </div>
+     
 
       <ToastContainer
         position="top-right"

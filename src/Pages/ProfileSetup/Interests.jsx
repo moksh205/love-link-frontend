@@ -2,7 +2,7 @@
 // import { motion } from "framer-motion";
 // import { toast, ToastContainer, Bounce } from "react-toastify";
 // import { FiArrowLeft } from "react-icons/fi";
-// import Iridescence from "../../components/Iridescence";
+// 
 // import "react-toastify/dist/ReactToastify.css";
 
 // const communicationStyles = [
@@ -159,7 +159,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { toast, ToastContainer, Bounce } from "react-toastify";
 import { FiArrowLeft } from "react-icons/fi";
-import Iridescence from "../../components/Iridescence";
+
 import "react-toastify/dist/ReactToastify.css";
 
 const communicationStyles = [
@@ -249,9 +249,7 @@ export default function Interests({ next, back }) {
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden">
-      <div className="fixed inset-0 -z-10">
-        <Iridescence color={[0.4, 0.1, 0.5]} speed={1} amplitude={0.1} mouseReact={false} />
-      </div>
+     
 
       <ToastContainer position="top-right" autoClose={3000} transition={Bounce} theme="light" />
 
