@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE_URL = "https://love-link-1755966442032.azurewebsites.net/api";
+const BASE_URL = "https://love-link-1755966442032.azurewebsites.net/";
 
 export const getCsrfTokenFromCookie = () => {
   const name = "XSRF-TOKEN";
