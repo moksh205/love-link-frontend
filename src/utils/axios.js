@@ -10,6 +10,7 @@ const axiosInstance = axios.create({
   withCredentials: true, // Important for sending cookies (refresh token)
 });
 
+
 // ADD THE REQUEST INTERCEPTOR HERE (new code)
 // axiosInstance.interceptors.request.use(
 //   async (config) => {
