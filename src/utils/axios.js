@@ -11,6 +11,22 @@ const axiosInstance = axios.create({
 });
 
 // ADD THE REQUEST INTERCEPTOR HERE (new code)
+// axiosInstance.interceptors.request.use(
+//   async (config) => {
+//     if (['post', 'put', 'patch', 'delete'].includes(config.method?.toLowerCase())) {
+//       let csrfToken = getCsrfTokenFromCookie();
+//       if (!csrfToken) {
+//         csrfToken = await ensureCsrfToken();
+//       }
+//       if (csrfToken) {
+//         config.headers['X-XSRF-TOKEN'] = csrfToken;
+//       }
+//     }
+//     return config;
+//   },
+//   (error) => Promise.reject(error)
+// );
+
 axiosInstance.interceptors.request.use(
   async (config) => {
     if (['post', 'put', 'patch', 'delete'].includes(config.method?.toLowerCase())) {
@@ -19,6 +35,7 @@ axiosInstance.interceptors.request.use(
         csrfToken = await ensureCsrfToken();
       }
       if (csrfToken) {
+        // Use X-XSRF-TOKEN instead of X-CSRF-TOKEN for consistency with Spring's default
         config.headers['X-XSRF-TOKEN'] = csrfToken;
       }
     }
