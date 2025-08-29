@@ -80,3 +80,4 @@ export const ensureCsrfToken = async () => {
   }
   return token;
 };
+
