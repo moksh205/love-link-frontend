@@ -18,9 +18,10 @@ export const fetchCsrfToken = async () => {
       withCredentials: true
     });
 
-    // Spring returns full CsrfToken object
+    
     const token = response.data?.token || getCsrfTokenFromCookie();
     return token;
+    
   } catch (error) {
     console.error('Failed to fetch CSRF token:', error);
     return null;
