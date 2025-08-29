@@ -17,7 +17,10 @@ export const fetchCsrfToken = async () => {
     const response = await axios.get(`${BASE_URL}/csrf-token`, {
       withCredentials: true
     });
-    return response.data.token;
+
+    // Spring returns full CsrfToken object
+    const token = response.data?.token || getCsrfTokenFromCookie();
+    return token;
   } catch (error) {
     console.error('Failed to fetch CSRF token:', error);
     return null;
