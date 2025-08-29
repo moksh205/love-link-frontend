@@ -58,7 +58,6 @@ export const fetchCsrfToken = async () => {
       withCredentials: true
     });
     
-    // Check both response data and cookie
     const token = response.data?.token || getCsrfTokenFromCookie();
     
     if (token) {
@@ -80,4 +79,3 @@ export const ensureCsrfToken = async () => {
   }
   return token;
 };
-
