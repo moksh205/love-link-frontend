@@ -190,9 +190,10 @@ const weekendVibes = [
   "📺 Chill & Netflix",
   "🎉 Party hard",
   "⛰️ Nature escape",
-  "💻 Coding marathon",
-  "🛁 Self-care & rest"
+  "🛁 Self-care & rest",
+  "🍔 Foodie adventures"
 ];
+
 
 export default function Interests({ next, back }) {
   const [selected, setSelected] = useState({
