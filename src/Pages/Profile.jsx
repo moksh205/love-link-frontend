@@ -87,9 +87,9 @@ useEffect(() => {
   rel="noopener noreferrer"
   whileHover={{ scale: 1.1 }}
   whileTap={{ scale: 0.95 }}
-  className="absolute top-20 left-4 bg-white/20 backdrop-blur-md border border-white/30 
+  className="fixed top-6 left-6 bg-white/20 backdrop-blur-md border border-white/30 
              text-white px-3 py-1 rounded-full shadow-lg text-xs font-medium 
-             hover:bg-white/30 transition-all"
+             hover:bg-white/30 transition-all z-50"
 >
   Feedback
 </motion.a>
