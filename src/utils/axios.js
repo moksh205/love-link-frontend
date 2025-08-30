@@ -29,21 +29,21 @@ const axiosInstance = axios.create({
 // );
 
 axiosInstance.interceptors.request.use(
-  async (config) => {
-    if (['post', 'put', 'patch', 'delete'].includes(config.method?.toLowerCase())) {
-      let csrfToken = getCsrfTokenFromCookie();
-      if (!csrfToken) {
-        csrfToken = await ensureCsrfToken();
-      }
-      if (csrfToken) {
-        // Use X-XSRF-TOKEN instead of X-CSRF-TOKEN for consistency with Spring's default
-        config.headers['X-XSRF-TOKEN'] = csrfToken;
-      }
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+//   async (config) => {
+//     if (['post', 'put', 'patch', 'delete'].includes(config.method?.toLowerCase())) {
+//       let csrfToken = getCsrfTokenFromCookie();
+//       if (!csrfToken) {
+//         csrfToken = await ensureCsrfToken();
+//       }
+//       if (csrfToken) {
+//         // Use X-XSRF-TOKEN instead of X-CSRF-TOKEN for consistency with Spring's default
+//         config.headers['X-XSRF-TOKEN'] = csrfToken;
+//       }
+//     }
+//     return config;
+//   },
+//   (error) => Promise.reject(error)
+// );
 
 
 
@@ -181,18 +181,18 @@ axiosInstance.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Handle CSRF token errors
-    if (error.response?.status === 403 && 
-        error.response?.data?.message?.includes('CSRF')) {
+    // // Handle CSRF token errors
+    // if (error.response?.status === 403 && 
+    //     error.response?.data?.message?.includes('CSRF')) {
       
-      // Fetch new CSRF token and retry
-      const newToken = await ensureCsrfToken();
-      if (newToken && !originalRequest._csrfRetry) {
-        originalRequest._csrfRetry = true;
-        originalRequest.headers['X-XSRF-TOKEN'] = newToken;
-        return axiosInstance(originalRequest);
-      }
-    }
+    //   // Fetch new CSRF token and retry
+    //   const newToken = await ensureCsrfToken();
+    //   if (newToken && !originalRequest._csrfRetry) {
+    //     originalRequest._csrfRetry = true;
+    //     originalRequest.headers['X-XSRF-TOKEN'] = newToken;
+    //     return axiosInstance(originalRequest);
+    //   }
+    // }
 
     // ✅ Only retry if not already retried and not from refresh/login/verify-otp
     const shouldRetry =
