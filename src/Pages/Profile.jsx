@@ -80,6 +80,21 @@ useEffect(() => {
     <div className="flex flex-col items-center min-h-screen py-10 px-4 bg-transparent">
       {/* Profile Card */}
       <div className="w-full max-w-md bg-white/10 backdrop-blur-md rounded-3xl p-6 shadow-xl border border-white/20 relative">
+       {/* Feedback Button */}
+       <motion.a
+  href="https://forms.gle/oTTDef1pZKT8Azgu9"
+  target="_blank"
+  rel="noopener noreferrer"
+  whileHover={{ scale: 1.1 }}
+  whileTap={{ scale: 0.95 }}
+  className="absolute top-4 left-4 bg-white/20 backdrop-blur-md border border-white/30 text-white px-4 py-2 rounded-full shadow-lg text-sm font-medium hover:bg-white/30 transition-all"
+>
+  💬 Feedback
+</motion.a>
+
+       
+       
+       
         {/* Edit Button */}
         <button
           onClick={() => setIsEditing(true)}
