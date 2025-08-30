@@ -460,6 +460,10 @@ import { Eye, EyeOff } from "lucide-react";
 
 
 export default function LoginSignup() {
+  const [isSubmitting, setIsSubmitting] = useState(false);  // For login/signup
+const [isResendingOtp, setIsResendingOtp] = useState(false);  // For OTP resend
+const [isOtpSending, setIsOtpSending] = useState(false);  // For OTP send
+
   const [resetOtp, setResetOtp] = useState("");
 const [resettingPassword, setResettingPassword] = useState(false);
  
@@ -510,7 +514,7 @@ const [showNewPassword, setShowNewPassword] = useState(false);
   //   toast.error("Only JIIT email allowed.");
   //   return;
   // }
-
+setIsOtpSending(true);  // Start sending OTP
   try {
     const res = await axiosInstance.post("/users/forgot-password", { email: form.email });
     
@@ -667,7 +671,7 @@ const [showNewPassword, setShowNewPassword] = useState(false);
 
             <div className="text-sm text-white/80 text-center mt-3">
               Didn't receive OTP?{" "}
-              <span
+              {/* <span
                 className="underline cursor-pointer text-rose-300"
                 onClick={async () => {
                   try {
@@ -679,7 +683,27 @@ const [showNewPassword, setShowNewPassword] = useState(false);
                 }}
               >
                 Resend OTP
-              </span>
+              </span> */}
+
+              <span
+  className="underline cursor-pointer text-rose-300"
+  onClick={async () => {
+    if (isResendingOtp) return;  // Prevent clicking if OTP is being resent
+    
+    setIsResendingOtp(true);  // Start resending OTP
+    try {
+      await axiosInstance.post("/users/resend-otp", { email: form.email });
+      toast.success("OTP resent!");
+    } catch {
+      toast.error("Failed to resend OTP");
+    } finally {
+      setIsResendingOtp(false);  // Stop resending OTP
+    }
+  }}
+>
+  Resend OTP
+</span>
+
             </div>
           </motion.div>
         </div>
@@ -757,12 +781,22 @@ const [showNewPassword, setShowNewPassword] = useState(false);
 </div>
 
             )}
-            <motion.button
+            {/* <motion.button
               type="submit"
               className="w-full py-3 bg-rose-600 text-white rounded-xl hover:bg-rose-700 transition"
             >
               {isLogin ? (forgotMode ? "Send OTP" : "Login") : "Sign Up"}
-            </motion.button>
+            </motion.button> */}
+
+
+            <motion.button
+  type="submit"
+  className="w-full py-3 bg-rose-600 text-white rounded-xl hover:bg-rose-700 transition"
+  disabled={isOtpSending}  // Disable button if OTP is being sent
+>
+  {isOtpSending ? "Sending OTP..." : (isLogin ? (forgotMode ? "Send OTP" : "Login") : "Sign Up")}
+</motion.button>
+
 
             {isLogin && !forgotMode && (
               <div
@@ -807,7 +841,7 @@ const [showNewPassword, setShowNewPassword] = useState(false);
   </span>
 </div>
 
-    <motion.button
+    {/* <motion.button
       type="button"
       className="w-full py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition"
       onClick={async () => {
@@ -844,7 +878,58 @@ const [showNewPassword, setShowNewPassword] = useState(false);
       }}
     >
       Reset Password
-    </motion.button>
+    </motion.button> */}
+
+
+
+<motion.button
+  type="button"
+  className="w-full py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition"
+  disabled={isSubmitting}  // Disable button during submission
+  onClick={async () => {
+    if (isSubmitting) return;  // Prevent clicking if already submitting
+    
+    setIsSubmitting(true);  // Start password reset
+    if (!resetOtp || !newPassword) {
+      toast.error("Please fill all fields.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (!validatePassword(newPassword)) {
+      toast.error("Password must have 1 capital, 1 symbol, 1 number");
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      await axiosInstance.post("/users/reset-password", {
+        email: form.email,
+        otp: resetOtp,
+        newPassword,
+      });
+
+      toast.success("Password reset successful.");
+      setForgotMode(false);
+      setResettingPassword(false);
+      setForm({ ...form, password: "" });
+    } catch (err) {
+      if (err.response?.status === 401) {
+        toast.error("Invalid OTP.");
+      } else if (err.response?.status === 404) {
+        toast.error("User not found.");
+      } else {
+        toast.error("Reset failed.");
+      }
+    } finally {
+      setIsSubmitting(false);  // End submission
+    }
+  }}
+>
+  Reset Password
+</motion.button>
+
+
   </>
 )}
 

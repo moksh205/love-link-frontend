@@ -1,6 +1,6 @@
 import axios from "axios";
 import { toast } from "react-toastify";
-import { ensureCsrfToken, getCsrfTokenFromCookie } from "./csrf";
+// import { ensureCsrfToken, getCsrfTokenFromCookie } from "./csrf";
 
 const BASE_URL = "https://love-link-1755966442032.azurewebsites.net/api";
 // let accessToken = localStorage.getItem("accessToken") || null;
@@ -28,7 +28,7 @@ const axiosInstance = axios.create({
 //   (error) => Promise.reject(error)
 // );
 
-axiosInstance.interceptors.request.use(
+// axiosInstance.interceptors.request.use(
 //   async (config) => {
 //     if (['post', 'put', 'patch', 'delete'].includes(config.method?.toLowerCase())) {
 //       let csrfToken = getCsrfTokenFromCookie();
@@ -111,7 +111,7 @@ axiosInstance.interceptors.request.use(
 // //         return Promise.reject(err);
 // //       }
 //     }
-  
+
 
 // try {
 //   await axios.post(`${BASE_URL}/users/refresh`, {}, { withCredentials: true });
@@ -181,10 +181,10 @@ axiosInstance.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // // Handle CSRF token errors
+    // Handle CSRF token errors
     // if (error.response?.status === 403 && 
     //     error.response?.data?.message?.includes('CSRF')) {
-      
+
     //   // Fetch new CSRF token and retry
     //   const newToken = await ensureCsrfToken();
     //   if (newToken && !originalRequest._csrfRetry) {
@@ -196,8 +196,8 @@ axiosInstance.interceptors.response.use(
 
     // ✅ Only retry if not already retried and not from refresh/login/verify-otp
     const shouldRetry =
-    (error.response?.status === 503 ||
-      error.response?.status === 403) &&
+      (error.response?.status === 503 ||
+        error.response?.status === 403) &&
       !originalRequest._retry &&
       !originalRequest.url.includes("/login") &&
       !originalRequest.url.includes("/verify-otp") &&
@@ -213,56 +213,56 @@ axiosInstance.interceptors.response.use(
         // ✅ Retry the original request
         return axiosInstance(originalRequest);
       } catch (error) {
-         const status = error.response?.status;
-    const message =
-      error.response?.data?.message ||
-      error.response?.data ||
-      error.message ||
-      "Something went wrong.";
+        const status = error.response?.status;
+        const message =
+          error.response?.data?.message ||
+          error.response?.data ||
+          error.message ||
+          "Something went wrong.";
 
-      // console.log(message);
+        // console.log(message);
 
-      // Detect banned user
-      // console.log(message+"gbghhbvh");
-if (
-  error.response?.status === 403 &&
-  typeof error.response?.data === "string" &&
-  error.response?.data.includes("User is banned")
-) {
-  window.location.href = "/banned";
-  return; // prevent toast and further handling
-}
+        // Detect banned user
+        // console.log(message+"gbghhbvh");
+        if (
+          error.response?.status === 403 &&
+          typeof error.response?.data === "string" &&
+          error.response?.data.includes("User is banned")
+        ) {
+          window.location.href = "/banned";
+          return; // prevent toast and further handling
+        }
 
-  // console.log(error.response?.status);
-  // console.log(error.response?.data);
+        // console.log(error.response?.status);
+        // console.log(error.response?.data);
 
- if (
-  error.response?.status === 503 &&
-  typeof error.response?.data === "string" &&
-  error.response?.data.includes("The service is temporarily unavailable due to maintenance.")
-) {
-  window.location.href = "/maintenance";
-  return; // prevent toast and further handling
-}
+        if (
+          error.response?.status === 503 &&
+          typeof error.response?.data === "string" &&
+          error.response?.data.includes("The service is temporarily unavailable due to maintenance.")
+        ) {
+          window.location.href = "/maintenance";
+          return; // prevent toast and further handling
+        }
 
-// if (
-//   error.response?.status === 401 &&
-//   typeof error.response?.data === "string" &&
-//   error.response?.data.includes("No refresh token", "Missing token ID", "Invalid refresh token", "Invalid or expired refresh token")
-// ) {
-//   window.location.href = "/auth";
-//   return; // prevent toast and further handling
-// }
+        // if (
+        //   error.response?.status === 401 &&
+        //   typeof error.response?.data === "string" &&
+        //   error.response?.data.includes("No refresh token", "Missing token ID", "Invalid refresh token", "Invalid or expired refresh token")
+        // ) {
+        //   window.location.href = "/auth";
+        //   return; // prevent toast and further handling
+        // }
 
-if (
-  error.response?.status === 401 &&
-  typeof error.response?.data === "string" &&
-  ["No refresh token", "Missing token ID", "Invalid refresh token", "Invalid or expired refresh token"]
-    .some(msg => error.response.data.includes(msg))
-) {
-  window.location.href = "/auth";
-  return; // prevent toast and further handling
-}
+        if (
+          error.response?.status === 401 &&
+          typeof error.response?.data === "string" &&
+          ["No refresh token", "Missing token ID", "Invalid refresh token", "Invalid or expired refresh token"]
+            .some(msg => error.response.data.includes(msg))
+        ) {
+          window.location.href = "/auth";
+          return; // prevent toast and further handling
+        }
 
         // ❌ Refresh failed — clear auth and redirect
         clearAuth();
@@ -279,16 +279,16 @@ if (
       error.message ||
       "Something went wrong.";
 
-//       // Detect banned user
-//       console.log(message+"gbghhbvh");
-// if (
-//   error.response?.status === 403 &&
-//   typeof error.response?.data === "string" &&
-//   error.response?.data.includes("User is banned")
-// ) {
-//   window.location.href = "/banned";
-//   return; // prevent toast and further handling
-// }
+    //       // Detect banned user
+    //       console.log(message+"gbghhbvh");
+    // if (
+    //   error.response?.status === 403 &&
+    //   typeof error.response?.data === "string" &&
+    //   error.response?.data.includes("User is banned")
+    // ) {
+    //   window.location.href = "/banned";
+    //   return; // prevent toast and further handling
+    // }
 
     toast.error(message, { toastId: "auth-toast" });
 
@@ -345,33 +345,33 @@ export const clearAuth = () => {
 };
 
 export const fetchProfile = async () => {
-      try {
-        const response = await axiosInstance.get(`/user-profiles/${getUser()}`, {
-          // headers: {
-          //   Authorization: `Bearer ${getAccessToken()}`,
-          // },
-        });
-        // If your backend stores interests as JSON string, parse here:
-        let profileData = response.data;
-        return profileData;
-      } catch (error) {
-        // console.error("Failed to fetch profile:", error);
-      }
-    };
+  try {
+    const response = await axiosInstance.get(`/user-profiles/${getUser()}`, {
+      // headers: {
+      //   Authorization: `Bearer ${getAccessToken()}`,
+      // },
+    });
+    // If your backend stores interests as JSON string, parse here:
+    let profileData = response.data;
+    return profileData;
+  } catch (error) {
+    // console.error("Failed to fetch profile:", error);
+  }
+};
 
 
-    export const fetchUser = async () => {
-      try {
-        const response = await axiosInstance.get(`/users/${getUser()}`, {
-          // headers: {
-          //   Authorization: `Bearer ${getAccessToken()}`,
-          // },
-        });
-        // If your backend stores interests as JSON string, parse here:
-        let profileData = response.data;
-        return profileData;
-      } catch (error) {
-        // console.error("Failed to fetch profile:", error);
-      }
-    };
+export const fetchUser = async () => {
+  try {
+    const response = await axiosInstance.get(`/users/${getUser()}`, {
+      // headers: {
+      //   Authorization: `Bearer ${getAccessToken()}`,
+      // },
+    });
+    // If your backend stores interests as JSON string, parse here:
+    let profileData = response.data;
+    return profileData;
+  } catch (error) {
+    // console.error("Failed to fetch profile:", error);
+  }
+};
 export default axiosInstance;
