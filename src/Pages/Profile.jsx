@@ -123,12 +123,12 @@ useEffect(() => {
         </h1>
 
         {/* Bio */}
-        <p className="text-center text-white/80 mt-2 text-sm">
+{/*         <p className="text-center text-white/80 mt-2 text-sm">
           {userProfile.bio || userProfile.about}
-        </p>
+        </p> */}
 
         {/* Interests */}
-        <div className="flex justify-center gap-2 mt-3 flex-wrap">
+{/*         <div className="flex justify-center gap-2 mt-3 flex-wrap">
           {(userProfile.interests || []).map((tag, i) => (
             <span
               key={i}
@@ -137,7 +137,7 @@ useEffect(() => {
               {tag}
             </span>
           ))}
-        </div>
+        </div> */}
 
         {/* About Me */}
         {userProfile.about && (
