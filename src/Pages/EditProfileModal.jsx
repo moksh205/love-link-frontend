@@ -25,7 +25,6 @@ const weekendVibes = { label: "Weekend Vibe", key: "weekendVibe", options: ["ðŸ“
 
 export default function EditProfileModal({ profile, onClose, onSave }) {
   const [isSaving, setIsSaving] = useState(false);
-
   const [tab, setTab] = useState("edit");
   const [expandedSection, setExpandedSection] = useState(null);
 
