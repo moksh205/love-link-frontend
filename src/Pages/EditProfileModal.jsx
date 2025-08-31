@@ -22,7 +22,7 @@ const lifestyleOptions = {
 const communicationStyles = { label: "Communication Style", key: "communicationStyle", options: ["📱 Big time texter", "📞 Phone caller", "🎥 Video chatter", "😅 Bad texter", "🧍 Better in person"] };
 const loveLanguages = { label: "Love Language", key: "loveLanguage", options: ["🎁 Presents", "🫂 Touch", "💬 Compliments", "🕰️ Time together", "💡 Thoughtful gestures"] };
 const intellectualTurnOns = { label: "Intellectual Turn-On", key: "intellectualTurnOn", options: ["🧠 Deep conversations", "⚡ Quick wit", "🎨 Creative thinker", "🔍 Curiosity", "🚀 Ambition"] };
-const weekendVibes = { label: "Weekend Vibe", key: "weekendVibe", options: ["📺 Chill & Netflix", "🎉 Party hard", "⛰️ Nature escape", "💻 Coding marathon", "🛁 Self-care & rest"] };
+const weekendVibes = { label: "Weekend Vibe", key: "weekendVibe", options: ["📺 Chill & Netflix", "🎉 Party hard", "⛰️ Nature escape", "🍔 Foodie adventures", "🛁 Self-care & rest"] };
 
 export default function EditProfileModal({ profile, onClose, onSave }) {
   const [tab, setTab] = useState("edit");
