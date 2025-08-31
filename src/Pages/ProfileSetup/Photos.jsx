@@ -24,7 +24,6 @@
 //     setImages((prev) => prev.filter((_, i) => i !== index));
 //   };
 
-
 //   const collectProfileData = () => {
 //   const lifestyle = JSON.parse(localStorage.getItem("profile_lifestyle") || "{}");
 //   const interests = JSON.parse(localStorage.getItem("profile_interests") || "[]");
@@ -250,20 +249,21 @@ const ALLOWED_TYPES = [
 
 
 const handleImageChange = (e) => {
-  const file = e.target.files?.[0]; // Only take the first selected file
-
+  const file = e.target.files?.[0];
   if (!file) return;
 
+  // Validate type and size
   if (!ALLOWED_TYPES.includes(file.type)) {
-    // Optionally show error with toast
+    // toast.error("Unsupported file type");
     return;
   }
 
   if (file.size > MAX_IMAGE_SIZE) {
-    // Optionally show error with toast
+    // toast.error("File is too large");
     return;
   }
 
+  // Add to state
   const newImage = {
     url: URL.createObjectURL(file),
     file,
@@ -271,8 +271,8 @@ const handleImageChange = (e) => {
 
   setImages((prev) => [...prev, newImage]);
 
-  // Reset input so the same file can be selected again if needed
-  e.target.value = "";
+  // Reset input so same file can be selected again if needed
+  e.target.value = null;
 };
 
 
@@ -417,7 +417,7 @@ const handleImageChange = (e) => {
             </div>
           ))}
 
-          {images.length < 6 &&
+          {/* {images.length < 6 &&
             Array.from({ length: 6 - images.length }).map((_, i) => (
               <label
                 key={`upload-${i}`}
@@ -426,7 +426,27 @@ const handleImageChange = (e) => {
               >
                 <span className="text-rose-600 font-bold text-2xl">+</span>
               </label>
-            ))}
+            ))} */}
+
+
+{images.length < 6 &&
+  Array.from({ length: 6 - images.length }).map((_, i) => (
+    <label
+      key={`upload-${i}`}
+      className="flex items-center justify-center aspect-[3/4] rounded-lg bg-white/30 border border-dashed border-rose-400 cursor-pointer hover:bg-rose-100 transition relative"
+    >
+      <span className="text-rose-600 font-bold text-2xl">+</span>
+      <input
+        type="file"
+        accept="image/jpeg,image/jpg,image/png"
+        onChange={handleImageChange}
+        className="absolute inset-0 opacity-0 cursor-pointer"
+        disabled={images.length >= 6}
+      />
+    </label>
+  ))}
+
+
 
           {/* <input
             id="image-upload"
@@ -451,11 +471,10 @@ const handleImageChange = (e) => {
 <input
   id="image-upload"
   type="file"
-  accept="image/jpeg,image/jpg,image/png,image/gif,image/webp,image/avif"
+  accept="image/jpeg,image/jpg,image/png"
   onChange={handleImageChange}
   className="hidden"
-  multiple // ✅ keep this if you want to allow multiple file selection, but still use only one
-  disabled={images.length >= 6}
+  multiple={false}
 />
 
 
