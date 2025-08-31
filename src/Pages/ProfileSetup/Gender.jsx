@@ -101,7 +101,6 @@
 //     </div>
 //   );
 // }
-
 import { useState, useEffect } from "react";
 import { toast, ToastContainer, Bounce } from "react-toastify";
 import { FiArrowLeft } from "react-icons/fi";
@@ -175,6 +174,11 @@ export default function Gender({ next, back }) {
               </button>
             ))}
           </div>
+
+          {/* ⚠️ Gender Change Warning */}
+          <p className="text-sm text-red-300 text-center mb-4">
+            Once you select your gender, it cannot be changed later.
+          </p>
 
           {/* Continue Button with gradient glow */}
           <button
