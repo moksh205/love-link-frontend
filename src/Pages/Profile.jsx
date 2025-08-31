@@ -85,7 +85,7 @@ export default function Profile() {
           {userProfile.name}, {userProfile.age}
         </h1>
 
-        {/* Bio */}
+{/*         {/* Bio */}
         <p className="text-center text-white/80 mt-2 text-sm">
           {userProfile.bio || userProfile.about}
         </p>
@@ -100,7 +100,7 @@ export default function Profile() {
               {tag}
             </span>
           ))}
-        </div>
+        </div> */}
 
         {/* About Me */}
         {userProfile.about && (
