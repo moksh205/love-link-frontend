@@ -10,8 +10,10 @@ export default function ProfileCardContent({ profile, onLike, onPass }) {
   const isDragging = useRef(false);
   const SWIPE_THRESHOLD = 120; // px
 
+  // change this to "center", "center top", "center bottom" etc. to tune how images crop
+  const DEFAULT_IMAGE_POSITION = "center top";
+
   const handleImageClick = (e) => {
-    // if user is dragging or clicked inside info panel, don't change image
     if (isDragging.current) return;
     if (e.target.closest(".info-panel")) return;
 
@@ -62,7 +64,6 @@ export default function ProfileCardContent({ profile, onLike, onPass }) {
     isDragging.current = false;
 
     if (info.offset.x > SWIPE_THRESHOLD) {
-      // swipe right = like
       await controls.start({
         x: 1000,
         rotate: 18,
@@ -70,12 +71,10 @@ export default function ProfileCardContent({ profile, onLike, onPass }) {
         transition: { duration: 0.28 },
       });
       onLike?.(profile);
-      // optionally you might remove card in parent after onLike
       return;
     }
 
     if (info.offset.x < -SWIPE_THRESHOLD) {
-      // swipe left = pass
       await controls.start({
         x: -1000,
         rotate: -18,
@@ -86,9 +85,11 @@ export default function ProfileCardContent({ profile, onLike, onPass }) {
       return;
     }
 
-    // not far enough -> spring back
     controls.start({ x: 0, rotate: 0, transition: { type: "spring", stiffness: 350, damping: 28 } });
   };
+
+  // build background-image url (handles base64/url/string)
+  const bgUrl = currentImage ? `url("${currentImage.base64 || currentImage.url || currentImage}")` : null;
 
   return (
     <motion.div
@@ -101,29 +102,35 @@ export default function ProfileCardContent({ profile, onLike, onPass }) {
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       whileTap={{ cursor: "grabbing" }}
+      style={{ background: "linear-gradient(135deg,#2b0f3a 0%, #5a1a6d 60%)" }} // fallback behind images (nice purple gradient)
     >
-      {/* Image with fade animation */}
+      {/* Image as background layer (fills card reliably) */}
       <AnimatePresence mode="wait">
         {currentImage ? (
-          <motion.img
+          <motion.div
             key={currentImageIndex}
-            src={currentImage.base64 || currentImage.url || currentImage}
-            alt={`${profile.name} ${currentImageIndex + 1}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.45 }}
-            className="w-full h-[70vh] object-cover z-0 rounded-3xl"
-            draggable={false}
+            className="absolute inset-0 z-0"
+            style={{
+              backgroundImage: bgUrl,
+              backgroundSize: "cover",
+              backgroundPosition: DEFAULT_IMAGE_POSITION,
+              backgroundRepeat: "no-repeat",
+              // ensure rounded corners clip background
+              borderRadius: "1rem",
+            }}
           />
         ) : (
-          // fallback if no image
           <motion.div
             key="placeholder"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="w-full h-[70vh] flex items-center justify-center bg-gradient-to-br from-gray-700 to-gray-900 text-white rounded-3xl"
+            className="absolute inset-0 z-0 flex items-center justify-center text-white rounded-3xl"
+            style={{ background: "linear-gradient(180deg,#1f2937, #111827)" }}
           >
             <div className="text-center">
               <div className="text-xl font-bold">{profile.name}</div>
@@ -133,10 +140,10 @@ export default function ProfileCardContent({ profile, onLike, onPass }) {
         )}
       </AnimatePresence>
 
-      {/* Bottom gradient overlay (only bottom part) */}
+      {/* Bottom gradient overlay (only bottom area) */}
       <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10 pointer-events-none" />
 
-      {/* Dot Indicators */}
+      {/* Dot Indicators (top center) */}
       <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex gap-2">
         {profile.images?.map((_, idx) => (
           <motion.div
@@ -145,10 +152,7 @@ export default function ProfileCardContent({ profile, onLike, onPass }) {
             animate={{
               width: currentImageIndex === idx ? 18 : 8,
               backgroundColor: currentImageIndex === idx ? "#8b5cf6" : "#ffffff",
-              boxShadow:
-                currentImageIndex === idx
-                  ? "0 0 8px rgba(139,92,246,0.85)"
-                  : "0 0 4px rgba(0,0,0,0.35)",
+              boxShadow: currentImageIndex === idx ? "0 0 8px rgba(139,92,246,0.85)" : "0 0 4px rgba(0,0,0,0.35)",
             }}
             transition={{ duration: 0.22 }}
             className="h-2 rounded-full"
@@ -156,20 +160,19 @@ export default function ProfileCardContent({ profile, onLike, onPass }) {
         ))}
       </div>
 
-      {/* Info Panel (clicks inside should NOT change image) */}
-      <div className="absolute bottom-0 left-0 w-full z-20 p-4 info-panel
-          backdrop-blur-md bg-black/30 rounded-b-3xl shadow-lg">
+      {/* Info Panel (clicks inside shouldn't change image) */}
+      <div
+        className="absolute bottom-0 left-0 w-full z-20 p-4 info-panel
+          backdrop-blur-md bg-black/30 rounded-b-3xl shadow-lg"
+      >
         <h2 className="text-lg font-bold text-white">
           {profile.name}, {profile.age}
         </h2>
 
-        {profile.bio && (
-          <p className="text-sm text-white/80 mt-1">{profile.bio}</p>
-        )}
+        {profile.bio && <p className="text-sm text-white/80 mt-1">{profile.bio}</p>}
 
         {profile.about && (currentImageIndex === 1 || totalImages === 1) && (
-          <div className="mt-2 p-2 rounded-lg border border-white/20
-              bg-white/10 backdrop-blur-sm text-white text-sm shadow-sm">
+          <div className="mt-2 p-2 rounded-lg border border-white/20 bg-white/10 backdrop-blur-sm text-white text-sm shadow-sm">
             <h3 className="font-semibold">✨ About Me:</h3>
             <p className="line-clamp-3">{profile.about}</p>
           </div>
@@ -181,8 +184,7 @@ export default function ProfileCardContent({ profile, onLike, onPass }) {
               <motion.div
                 key={idx}
                 whileHover={{ scale: 1.04 }}
-                className="px-3 py-1 rounded-full border border-white/30
-                    bg-white/10 text-white text-xs shadow-sm backdrop-blur-sm"
+                className="px-3 py-1 rounded-full border border-white/30 bg-white/10 text-white text-xs shadow-sm backdrop-blur-sm"
               >
                 {item.value}
               </motion.div>
@@ -193,11 +195,7 @@ export default function ProfileCardContent({ profile, onLike, onPass }) {
         {interests.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">
             {interests.map((tag, i) => (
-              <span
-                key={i}
-                className="px-3 py-1 rounded-full bg-pink-500/40
-                    text-white text-xs backdrop-blur-sm shadow"
-              >
+              <span key={i} className="px-3 py-1 rounded-full bg-pink-500/40 text-white text-xs backdrop-blur-sm shadow">
                 {tag}
               </span>
             ))}
