@@ -8,6 +8,35 @@ import Loading from "../components/Loading";
 
 const EMOJIS = ["😊", "😂", "❤️", "😎", "🥰", "😢", "👍", "🔥", "🙌", "😍"];
 
+// ---- helpers -------------------------------------------------------------
+
+// Easing + smooth scroll that you can slow down via duration (ms)
+const easeInOutQuad = (t) => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t);
+const smoothScrollTo = (el, to, duration = 600) => {
+  if (!el) return;
+  const start = el.scrollTop;
+  const change = to - start;
+  const startTime = performance.now();
+
+  const animate = (now) => {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    el.scrollTop = start + change * easeInOutQuad(progress);
+    if (progress < 1) requestAnimationFrame(animate);
+  };
+  requestAnimationFrame(animate);
+};
+
+// keep messages always chronologically sorted
+const sortByTime = (arr) =>
+  [...arr].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+// Determine if user is near bottom (so we can auto-scroll only then)
+const isNearBottom = (el, threshold = 120) =>
+  el ? el.scrollHeight - el.scrollTop - el.clientHeight < threshold : false;
+
+// -------------------------------------------------------------------------
+
 export default function Chat({ myUserId }) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -47,7 +76,7 @@ export default function Chat({ myUserId }) {
           }),
         }));
         setMatches(transformed);
-      } catch (error) {}
+      } catch {}
     };
     fetchMatches();
   }, []);
@@ -57,17 +86,7 @@ export default function Chat({ myUserId }) {
     setReady(true);
   }, [userId]);
 
-  // always scroll to bottom when new message arrives
-  useEffect(() => {
-    if (chatRef.current) {
-      chatRef.current.scrollTo({
-        top: chatRef.current.scrollHeight,
-        behavior: "smooth",
-      });
-    }
-  }, [messages, isTyping]);
-
-  // websocket connection
+  // WebSocket
   useEffect(() => {
     if (!myUserId) return;
 
@@ -78,14 +97,18 @@ export default function Chat({ myUserId }) {
       onConnect: () => {
         stompClient.subscribe(`/topic/${myUserId}`, (msg) => {
           const msgBody = JSON.parse(msg.body);
-          setMessages((prev) => [
-            ...prev,
-            {
-              text: msgBody.content,
-              sender: "them",
-              timestamp: msgBody.timestamp || new Date().toISOString(),
-            },
-          ]);
+          const incoming = {
+            text: msgBody.content,
+            sender: "them", // this topic is for messages to me
+            timestamp: msgBody.timestamp || new Date().toISOString(),
+          };
+
+          setMessages((prev) => sortByTime([...prev, incoming]));
+
+          // only scroll if user is near bottom
+          if (isNearBottom(chatRef.current)) {
+            smoothScrollTo(chatRef.current, chatRef.current.scrollHeight, 650);
+          }
         });
       },
     });
@@ -95,7 +118,7 @@ export default function Chat({ myUserId }) {
     return () => stompClient.deactivate();
   }, [myUserId]);
 
-  // fetch chat history
+  // fetch chat history (paged, older first)
   const fetchHistory = async (reset = false) => {
     if (!userId || loading || (!hasMore && !reset)) return;
 
@@ -110,21 +133,21 @@ export default function Chat({ myUserId }) {
         },
       });
 
-      const newMessages = res.data.content
-        .map((m) => ({
-          text: m.content,
-          timestamp: m.timestamp,
-          sender: m.senderId === String(myUserId) ? "me" : "them",
-        }))
-        .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      const pageMsgs = res.data.content.map((m) => ({
+        text: m.content,
+        timestamp: m.timestamp,
+        sender: m.senderId === String(myUserId) ? "me" : "them",
+      }));
+
+      const olderSorted = sortByTime(pageMsgs);
 
       setMessages((prev) =>
-        reset ? newMessages : [...newMessages, ...prev].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
+        reset ? olderSorted : sortByTime([...olderSorted, ...prev])
       );
 
       setHasMore(!res.data.last);
       setPage((p) => (reset ? 1 : p + 1));
-    } catch (err) {
+    } catch {
     } finally {
       setLoading(false);
     }
@@ -138,18 +161,19 @@ export default function Chat({ myUserId }) {
     fetchHistory(true);
   }, [userId, myUserId]);
 
-  // infinite scroll (load old messages)
+  // infinite scroll (load older on top) + preserve position
   useEffect(() => {
     const chatEl = chatRef.current;
     if (!chatEl) return;
 
     const handleScroll = () => {
-      if (chatEl.scrollTop < 50 && hasMore && !loading) {
+      if (chatEl.scrollTop < 60 && hasMore && !loading) {
         const prevScrollHeight = chatEl.scrollHeight;
 
         fetchHistory().then(() => {
           const newScrollHeight = chatRef.current.scrollHeight;
-          chatRef.current.scrollTop = newScrollHeight - prevScrollHeight;
+          // maintain position (no jump)
+          chatRef.current.scrollTop = newScrollHeight - prevScrollHeight + chatEl.scrollTop;
         });
       }
     };
@@ -158,22 +182,24 @@ export default function Chat({ myUserId }) {
     return () => chatEl.removeEventListener("scroll", handleScroll);
   }, [hasMore, loading]);
 
-  const matchedUser = matches.find((u) => u.id === userId);
-
+  // when you send a message, scroll slowly to bottom
   const handleSend = () => {
-    if (!input.trim()) return;
+    if (!input.trim() || !userId) return;
     const content = input.trim();
+    const now = new Date().toISOString();
+
+    const myMsg = { text: content, sender: "me", timestamp: now };
+    setMessages((prev) => sortByTime([...prev, myMsg]));
+    setInput("");
+
+    // slow scroll to bottom after adding my own message
+    smoothScrollTo(chatRef.current, chatRef.current.scrollHeight, 650);
+
     const msgObj = {
       senderId: String(myUserId),
       receiverId: String(userId),
       content,
     };
-    const now = new Date().toISOString();
-    setMessages((prev) => [
-      ...prev,
-      { text: content, sender: "me", timestamp: now },
-    ]);
-    setInput("");
 
     stompClientRef.current?.publish({
       destination: "/app/send",
@@ -225,7 +251,10 @@ export default function Chat({ myUserId }) {
         {previewProfile && (
           <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center">
             <div className="bg-white rounded-xl p-6 max-w-md w-full relative">
-              <button onClick={() => setPreviewProfile(null)} className="absolute top-2 right-2 text-black">
+              <button
+                onClick={() => setPreviewProfile(null)}
+                className="absolute top-2 right-2 text-black"
+              >
                 ✖
               </button>
               <img
@@ -244,10 +273,18 @@ export default function Chat({ myUserId }) {
     );
   }
 
+  const matchedUser = matches.find((u) => u.id === userId);
+
   return (
     <div className="fixed inset-0 flex flex-col px-4 pt-5 pb-[90px] bg-transparent text-gray-800">
       <div className="flex items-center gap-4 mb-4 bg-white/20 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/30">
-        <button onClick={() => { setShowMatchList(true); navigate("/chat"); }} className="p-1 rounded-full">
+        <button
+          onClick={() => {
+            setShowMatchList(true);
+            navigate("/chat");
+          }}
+          className="p-1 rounded-full"
+        >
           <FiArrowLeft className="w-6 h-6 text-pink-600" />
         </button>
         <img
@@ -264,61 +301,117 @@ export default function Chat({ myUserId }) {
         </div>
       </div>
 
-      <div ref={chatRef} className="flex-1 overflow-y-auto bg-white/10 backdrop-blur-lg rounded-2xl p-4 mb-2">
-        {loading && <div className="text-center text-white/50 text-sm mb-3">
-          <Loading />
-        </div>}
-        {messages.length === 0 && !isTyping && <p className="text-center text-white/60">Start chatting now!</p>}
+      {/* Chat list */}
+      <div
+        ref={chatRef}
+        className="flex-1 overflow-y-auto bg-white/10 backdrop-blur-lg rounded-2xl p-4 mb-2 scroll-smooth"
+        style={{ WebkitOverflowScrolling: "touch", overscrollBehavior: "contain" }}
+      >
+        {loading && (
+          <div className="text-center text-white/50 text-sm mb-3">
+            <Loading />
+          </div>
+        )}
+
+        {messages.length === 0 && !isTyping && (
+          <p className="text-center text-white/60">Start chatting now!</p>
+        )}
+
         {messages.map((msg, i) => (
-          <div key={i} className={`flex ${msg.sender === "me" ? "justify-end" : "justify-start"} mb-2`}>
+          <div
+            key={i}
+            className={`flex ${
+              msg.sender === "me" ? "justify-end" : "justify-start"
+            } mb-2`}
+          >
             <div className="max-w-[70%]">
-              <div className={`px-4 py-2 rounded-xl text-sm ${msg.sender === "me" ? "bg-pink-500 text-white" : "bg-white/90 text-gray-800"}`}>
+              <div
+                className={`px-4 py-2 rounded-xl text-sm ${
+                  msg.sender === "me"
+                    ? "bg-pink-500 text-white"
+                    : "bg-white/90 text-gray-800"
+                }`}
+              >
                 {msg.text}
               </div>
               <div className="text-[10px] text-white/60 mt-1 ml-1">
-                {new Date(msg.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                {new Date(msg.timestamp).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
               </div>
             </div>
           </div>
         ))}
+
         {isTyping && (
           <div className="flex justify-start mb-2">
-            <div className="px-4 py-2 rounded-xl text-sm bg-white/80 text-gray-600 animate-pulse">typing...</div>
+            <div className="px-4 py-2 rounded-xl text-sm bg-white/80 text-gray-600 animate-pulse">
+              typing...
+            </div>
           </div>
         )}
       </div>
 
+      {/* Emoji row */}
       {showEmojiPicker && (
         <div className="grid grid-cols-5 gap-2 bg-white/90 p-2 rounded-xl mb-3">
           {EMOJIS.map((e) => (
-            <button key={e} onClick={() => addEmoji(e)} className="text-2xl hover:scale-125">
+            <button
+              key={e}
+              onClick={() => addEmoji(e)}
+              className="text-2xl hover:scale-125"
+            >
               {e}
             </button>
           ))}
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row gap-2 items-center mt-2 w-full">
-        <button onClick={() => setShowEmojiPicker((p) => !p)} className="text-xl px-3 py-2 bg-white/70 rounded-full w-10 h-10 flex items-center justify-center">😊</button>
+      {/* Input row (fixed button size + alignment) */}
+      <div className="flex items-center gap-2 mt-2 w-full">
+        <button
+          onClick={() => setShowEmojiPicker((p) => !p)}
+          className="text-xl px-3 py-2 bg-white/70 rounded-full w-10 h-10 flex items-center justify-center"
+        >
+          😊
+        </button>
+
         <input
           type="text"
           placeholder="Type a message..."
-          className="flex-1 px-4 py-2 rounded-full bg-white/80 text-sm sm:text-base"
+          className="flex-1 px-4 py-2 rounded-full bg-white/80 text-sm sm:text-base focus:outline-none"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSend()}
         />
-        <button onClick={handleSend} className="w-full sm:w-auto bg-pink-500 text-white px-4 py-2 rounded-full">
+
+        <button
+          onClick={handleSend}
+          className="bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-full flex items-center justify-center min-w-[70px]"
+        >
           Send
         </button>
       </div>
 
+      {/* Preview modal */}
       {previewProfile && (
         <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center">
           <div className="bg-white rounded-xl p-6 max-w-md w-full relative">
-            <button onClick={() => setPreviewProfile(null)} className="absolute top-2 right-2 text-black">✖</button>
-            <img src={previewProfile.images?.[0]} alt="" className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-pink-400 object-cover" />
-            <h2 className="text-xl font-bold text-center text-pink-600">{previewProfile.name}, {previewProfile.age}</h2>
+            <button
+              onClick={() => setPreviewProfile(null)}
+              className="absolute top-2 right-2 text-black"
+            >
+              ✖
+            </button>
+            <img
+              src={previewProfile.images?.[0]}
+              alt=""
+              className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-pink-400 object-cover"
+            />
+            <h2 className="text-xl font-bold text-center text-pink-600">
+              {previewProfile.name}, {previewProfile.age}
+            </h2>
             <p className="text-center text-gray-600">{previewProfile.bio}</p>
           </div>
         </div>
