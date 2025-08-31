@@ -190,21 +190,21 @@ export default function Chat({ myUserId }) {
 
   if (!ready) return null;
 
- if (showMatchList) {
+if (showMatchList) {
   return (
     <div className="relative min-h-screen px-4 pt-20 pb-32 bg-transparent backdrop-blur-md text-white overflow-y-auto">
-      <h2 className="text-xl font-bold text-center text-pink-500 mb-4">
-        Your Matches
+      <h2 className="text-2xl font-bold text-center text-white mb-6 flex items-center justify-center gap-2">
+        <span className="text-pink-400">💬</span> Chats
       </h2>
 
       {matches.length === 0 ? (
         <p className="text-center text-white/70">No matches yet 😢</p>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {matches.map((m) => (
             <div
               key={m.id}
-              className="bg-white/10 rounded-xl p-3 text-center cursor-pointer hover:bg-white/20 transition"
+              className="flex items-center gap-4 bg-white/10 backdrop-blur-md rounded-2xl p-4 cursor-pointer hover:bg-white/20 transition"
               onClick={() => {
                 navigate(`/chat?user=${m.id}`);
                 setShowMatchList(false);
@@ -212,13 +212,17 @@ export default function Chat({ myUserId }) {
             >
               <img
                 src={m.images?.[0]}
-                alt=""
-                className="w-20 h-20 rounded-full mx-auto mb-2 object-cover border-2 border-pink-400"
+                alt={m.name}
+                className="w-16 h-16 rounded-full object-cover border-2 border-pink-400"
               />
-              <p className="font-semibold text-white">
-                {m.name}, {m.age}
-              </p>
-              <p className="text-xs text-white/60 truncate">{m.bio}</p>
+              <div className="flex-1">
+                <h3 className="font-bold text-lg text-white">
+                  {m.name}, {m.age}
+                </h3>
+                <p className="text-sm text-white/70 flex items-center gap-1">
+                  Tap to chat <span>💬</span>
+                </p>
+              </div>
             </div>
           ))}
         </div>
@@ -226,6 +230,7 @@ export default function Chat({ myUserId }) {
     </div>
   );
 }
+
 
 
   const matchedUser = matches.find((u) => u.id === userId);
