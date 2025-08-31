@@ -98,8 +98,6 @@ const [images, setImages] = useState(
 
 
 
-
-
 const handleImageChange = (e) => {
   const file = e.target.files[0]; // Only pick the first file
 
@@ -125,14 +123,6 @@ const handleImageChange = (e) => {
   // Clear input so same file can be re-uploaded if needed
   e.target.value = '';
 };
-
-
-
-
-
-  
-
-
 
 
 //  const handleDelete = async (index) => {
@@ -208,7 +198,6 @@ const handleDelete = async (index) => {
       ))}
     </div>
   );
-  
 
   const renderLifestyleChips = key =>
     renderChips(lifestyleOptions[key], lifestyle[key], val =>
@@ -415,26 +404,7 @@ onSave(); // Just trigger the fetch in parent
                       </button>
                     </div>
                   ))}
-                  {/* {images.length < 6 && (
-                    <label className="w-24 h-24 flex items-center justify-center border border-white/30 rounded-lg cursor-pointer text-white/60 hover:text-white transition">
-                      +
-                      {/* <input type="file" accept="image/*" multiple onChange={handleImageChange} className="hidden" /> */}
-                    
-                    <input
-  type="file"
-  accept="image/jpeg,image/jpg,image/png"
-  multiple
-  onChange={handleImageChange}
-  className="hidden"
-  disabled={images.length >= 6}
-/>
-
-                    
-                    </label>
-                  )} */}
-
-
-                  {images.length < 6 && (
+                 {images.length < 6 && (
   <label className="w-24 h-24 flex items-center justify-center border border-white/30 rounded-lg cursor-pointer text-white/60 hover:text-white transition">
     +
     <input
