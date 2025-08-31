@@ -150,13 +150,13 @@ export default function ProfileModal({ profile, onClose }) {
           )}
 
           {/* About Section */}
-          {profile?.about && (
+{/*           {profile?.about && (
             <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
               <h3 className="font-semibold mb-1">✨ About Me:</h3>
               <p>{profile.about}</p>
             </div>
           )}
-        </div>
+        </div> */}
 
         {/* Close Button */}
         <button
