@@ -102,7 +102,6 @@
 //   );
 // }
 
-
 import { useState, useEffect } from "react";
 import { toast, ToastContainer, Bounce } from "react-toastify";
 import { FiArrowLeft } from "react-icons/fi";
@@ -137,22 +136,20 @@ export default function Gender({ next, back }) {
     setTimeout(() => next(), 1000);
   };
 
- // Funny message function
-const getFunnyMessage = () => {
-  if (gender === "Male") return "Looking for a baddie, huh? 😏";
-  if (gender === "Female") return "Hunting for a charming guy? 😉";
-  return "Feeling mysterious today? ✨";
-};
-
-
   return (
     <div className="relative min-h-screen w-full overflow-hidden">
-      
-
-      <ToastContainer position="top-right" autoClose={3000} transition={Bounce} theme="light" />
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        transition={Bounce}
+        theme="light"
+      />
 
       {/* 🔙 Back Button */}
-      <button onClick={back} className="absolute top-4 left-4 text-white text-xl z-20">
+      <button
+        onClick={back}
+        className="absolute top-4 left-4 text-white text-xl z-20"
+      >
         <FiArrowLeft size={24} />
       </button>
 
@@ -163,7 +160,7 @@ const getFunnyMessage = () => {
           </h2>
 
           {/* Gender Options */}
-          <div className="flex flex-wrap justify-center gap-3 mb-2">
+          <div className="flex flex-wrap justify-center gap-3 mb-6">
             {genderOptions.map((option) => (
               <button
                 key={option}
@@ -178,11 +175,6 @@ const getFunnyMessage = () => {
               </button>
             ))}
           </div>
-
-          {/* Funny message */}
-          <p className="text-center text-yellow-300 font-medium text-sm sm:text-base mb-4 drop-shadow">
-            {getFunnyMessage()}
-          </p>
 
           {/* Continue Button with gradient glow */}
           <button
