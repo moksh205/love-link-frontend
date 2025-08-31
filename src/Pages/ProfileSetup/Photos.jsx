@@ -197,6 +197,8 @@ import axiosInstance from "../../utils/axios";
 import "react-toastify/dist/ReactToastify.css";
 
 export default function Photos({ back }) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
 
   const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB max
 const ALLOWED_TYPES = [
@@ -207,6 +209,10 @@ const ALLOWED_TYPES = [
 
   const navigate = useNavigate();
   const [images, setImages] = useState([]);
+  // const [images, setImages] = useState([]); // final cropped images
+const [imageToCrop, setImageToCrop] = useState(null); // raw image for cropper
+const [originalFile, setOriginalFile] = useState(null); // to keep reference to original file
+
 
   // const handleImageChange = (e) => {
   //   const files = Array.from(e.target.files);
@@ -248,33 +254,57 @@ const ALLOWED_TYPES = [
 
 
 
+// const handleImageChange = (e) => {
+//   const file = e.target.files?.[0];
+//   if (!file) return;
+
+//   // Validate type and size
+//   if (!ALLOWED_TYPES.includes(file.type)) {
+//     // toast.error("Unsupported file type");
+//     return;
+//   }
+
+//   if (file.size > MAX_IMAGE_SIZE) {
+//     // toast.error("File is too large");
+//     return;
+//   }
+
+//   // Add to state
+//   const newImage = {
+//     url: URL.createObjectURL(file),
+//     file,
+//   };
+
+//   setImages((prev) => [...prev, newImage]);
+
+//   // Reset input so same file can be selected again if needed
+//   e.target.value = null;
+// };
+
+
+
 const handleImageChange = (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
 
-  // Validate type and size
-  if (!ALLOWED_TYPES.includes(file.type)) {
-    // toast.error("Unsupported file type");
-    return;
-  }
+  if (!ALLOWED_TYPES.includes(file.type)) return;
+  if (file.size > MAX_IMAGE_SIZE) return;
 
-  if (file.size > MAX_IMAGE_SIZE) {
-    // toast.error("File is too large");
-    return;
-  }
+  setOriginalFile(file);
+  setImageToCrop(URL.createObjectURL(file));
 
-  // Add to state
-  const newImage = {
-    url: URL.createObjectURL(file),
-    file,
-  };
-
-  setImages((prev) => [...prev, newImage]);
-
-  // Reset input so same file can be selected again if needed
+  // Reset file input so user can re-select the same file again
   e.target.value = null;
 };
 
+const handleCropped = (croppedBlob) => {
+  const newImage = {
+    file: croppedBlob,
+    url: URL.createObjectURL(croppedBlob),
+  };
+  setImages((prev) => [...prev, newImage]);
+  setImageToCrop(null); // Close crop modal
+};
 
   // const handleDelete = (index) => {
   //   setImages((prev) => prev.filter((_, i) => i !== index));
@@ -381,14 +411,38 @@ const handleImageChange = (e) => {
 };
 
 
+  // const handleSubmit = () => {
+  //   if (images.length === 0) return;
+  //   submitProfile(true);
+  // };
+
+
   const handleSubmit = () => {
-    if (images.length === 0) return;
-    submitProfile(true);
-  };
+  if (images.length === 0 || isSubmitting) return;
+
+  setIsSubmitting(true);
+  submitProfile(true);
+};
+
+  // const handleSkip = () => {
+  //   submitProfile(false);
+  // };
+
 
   const handleSkip = () => {
-    submitProfile(false);
-  };
+  if (isSubmitting) return;
+
+  setIsSubmitting(true);
+  submitProfile(false);
+};
+
+{imageToCrop && (
+  <CropModal
+    imageSrc={imageToCrop}
+    onCropComplete={handleCropped}
+    onClose={() => setImageToCrop(null)}
+  />
+)}
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden">
@@ -480,7 +534,7 @@ const handleImageChange = (e) => {
 
         </div>
 
-        <motion.button
+        {/* <motion.button
           onClick={handleSubmit}
           disabled={images.length === 0}
           whileHover={images.length > 0 ? { scale: 1.05 } : {}}
@@ -492,7 +546,23 @@ const handleImageChange = (e) => {
           }`}
         >
           Finish
-        </motion.button>
+        </motion.button> */}
+
+
+        <motion.button
+  onClick={handleSubmit}
+  disabled={images.length === 0 || isSubmitting}
+  whileHover={images.length > 0 && !isSubmitting ? { scale: 1.05 } : {}}
+  whileTap={{ scale: 0.95 }}
+  className={`mt-6 w-full py-3 rounded-full font-semibold transition text-center ${
+    images.length > 0 && !isSubmitting
+      ? "bg-gradient-to-r from-pink-500 via-rose-500 to-purple-500 text-white shadow-lg hover:shadow-pink-400/50"
+      : "bg-gray-300 text-gray-500 cursor-not-allowed"
+  }`}
+>
+  {isSubmitting ? "Finishing..." : "Finish"}
+</motion.button>
+
 
         <motion.button
           onClick={handleSkip}
