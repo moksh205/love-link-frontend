@@ -1,11 +1,20 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useRef } from "react";
+import { motion, AnimatePresence, useAnimation } from "framer-motion";
 
-export default function ProfileCardContent({ profile }) {
+export default function ProfileCardContent({ profile, onLike, onPass }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const totalImages = profile.images?.length || 0;
 
+  // drag/swipe controls
+  const controls = useAnimation();
+  const isDragging = useRef(false);
+  const SWIPE_THRESHOLD = 120; // px
+
   const handleImageClick = (e) => {
+    // if user is dragging or clicked inside info panel, don't change image
+    if (isDragging.current) return;
+    if (e.target.closest(".info-panel")) return;
+
     const bounds = e.currentTarget.getBoundingClientRect();
     const clickX = e.clientX - bounds.left;
 
@@ -22,10 +31,7 @@ export default function ProfileCardContent({ profile }) {
     { label: "Branch", value: profile.branch },
     { label: "Zodiac", value: profile.zodiacSign },
     { label: "Relationship Goal", value: profile.relationshipGoal },
-    {
-      label: "Pets",
-      value: profile.petPreference ? `🐾 ${profile.petPreference}` : null,
-    },
+    { label: "Pets", value: profile.petPreference ? `🐾 ${profile.petPreference}` : null },
     { label: "Party Style", value: profile.partyStyle },
     { label: "Communication", value: profile.communicationStyle },
     { label: "Love Language", value: profile.loveLanguage },
@@ -35,6 +41,7 @@ export default function ProfileCardContent({ profile }) {
 
   const getExtraInfoForImage = (index) => {
     const chunkSize = 6;
+    if (!extraInfo.length) return [];
     const start = (index * chunkSize) % extraInfo.length;
     return extraInfo.slice(start, start + chunkSize);
   };
@@ -45,20 +52,59 @@ export default function ProfileCardContent({ profile }) {
   const interests = Array.isArray(profile.interests)
     ? profile.interests
     : typeof profile.interests === "string"
-    ? profile.interests
-        .split(/[,\|]/)
-        .map((s) => s.trim())
-        .filter(Boolean)
+    ? profile.interests.split(/[,\|]/).map((s) => s.trim()).filter(Boolean)
     : [];
 
+  const handleDragStart = () => {
+    isDragging.current = true;
+  };
+  const handleDragEnd = async (event, info) => {
+    isDragging.current = false;
+
+    if (info.offset.x > SWIPE_THRESHOLD) {
+      // swipe right = like
+      await controls.start({
+        x: 1000,
+        rotate: 18,
+        opacity: 0,
+        transition: { duration: 0.28 },
+      });
+      onLike?.(profile);
+      // optionally you might remove card in parent after onLike
+      return;
+    }
+
+    if (info.offset.x < -SWIPE_THRESHOLD) {
+      // swipe left = pass
+      await controls.start({
+        x: -1000,
+        rotate: -18,
+        opacity: 0,
+        transition: { duration: 0.28 },
+      });
+      onPass?.(profile);
+      return;
+    }
+
+    // not far enough -> spring back
+    controls.start({ x: 0, rotate: 0, transition: { type: "spring", stiffness: 350, damping: 28 } });
+  };
+
   return (
-    <div
-      className="relative w-full h-full rounded-3xl overflow-hidden shadow-2xl cursor-pointer"
+    <motion.div
+      className="relative w-full h-full rounded-3xl overflow-hidden shadow-2xl cursor-grab"
       onClick={handleImageClick}
+      animate={controls}
+      drag="x"
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={0.3}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      whileTap={{ cursor: "grabbing" }}
     >
       {/* Image with fade animation */}
       <AnimatePresence mode="wait">
-        {currentImage && (
+        {currentImage ? (
           <motion.img
             key={currentImageIndex}
             src={currentImage.base64 || currentImage.url || currentImage}
@@ -66,40 +112,53 @@ export default function ProfileCardContent({ profile }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.45 }}
             className="w-full h-[70vh] object-cover z-0 rounded-3xl"
+            draggable={false}
           />
+        ) : (
+          // fallback if no image
+          <motion.div
+            key="placeholder"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="w-full h-[70vh] flex items-center justify-center bg-gradient-to-br from-gray-700 to-gray-900 text-white rounded-3xl"
+          >
+            <div className="text-center">
+              <div className="text-xl font-bold">{profile.name}</div>
+              <div className="text-sm opacity-80">No photo</div>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Bottom gradient overlay */}
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10" />
+      {/* Bottom gradient overlay (only bottom part) */}
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10 pointer-events-none" />
 
       {/* Dot Indicators */}
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex gap-1">
+      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex gap-2">
         {profile.images?.map((_, idx) => (
           <motion.div
             key={idx}
             initial={false}
             animate={{
               width: currentImageIndex === idx ? 18 : 8,
-              backgroundColor:
-                currentImageIndex === idx ? "#8b5cf6" : "#ffffff",
+              backgroundColor: currentImageIndex === idx ? "#8b5cf6" : "#ffffff",
               boxShadow:
                 currentImageIndex === idx
-                  ? "0 0 8px rgba(139, 92, 246, 0.8)"
-                  : "0 0 4px rgba(0,0,0,0.3)",
+                  ? "0 0 8px rgba(139,92,246,0.85)"
+                  : "0 0 4px rgba(0,0,0,0.35)",
             }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.22 }}
             className="h-2 rounded-full"
           />
         ))}
       </div>
 
-      {/* Info Panel */}
-      <div className="absolute bottom-0 left-0 w-full z-20 p-4 
-        backdrop-blur-md bg-black/30 rounded-b-3xl shadow-lg">
-
+      {/* Info Panel (clicks inside should NOT change image) */}
+      <div className="absolute bottom-0 left-0 w-full z-20 p-4 info-panel
+          backdrop-blur-md bg-black/30 rounded-b-3xl shadow-lg">
         <h2 className="text-lg font-bold text-white">
           {profile.name}, {profile.age}
         </h2>
@@ -109,8 +168,8 @@ export default function ProfileCardContent({ profile }) {
         )}
 
         {profile.about && (currentImageIndex === 1 || totalImages === 1) && (
-          <div className="mt-2 p-2 rounded-lg border border-white/20 
-            bg-white/10 backdrop-blur-sm text-white text-sm shadow-sm">
+          <div className="mt-2 p-2 rounded-lg border border-white/20
+              bg-white/10 backdrop-blur-sm text-white text-sm shadow-sm">
             <h3 className="font-semibold">✨ About Me:</h3>
             <p className="line-clamp-3">{profile.about}</p>
           </div>
@@ -121,10 +180,9 @@ export default function ProfileCardContent({ profile }) {
             {extraInfoToShow.map((item, idx) => (
               <motion.div
                 key={idx}
-                whileHover={{ scale: 1.05 }}
-                className="px-3 py-1 rounded-full border border-white/30 
-                  bg-white/10 text-white text-xs shadow-sm 
-                  backdrop-blur-sm"
+                whileHover={{ scale: 1.04 }}
+                className="px-3 py-1 rounded-full border border-white/30
+                    bg-white/10 text-white text-xs shadow-sm backdrop-blur-sm"
               >
                 {item.value}
               </motion.div>
@@ -137,8 +195,8 @@ export default function ProfileCardContent({ profile }) {
             {interests.map((tag, i) => (
               <span
                 key={i}
-                className="px-3 py-1 rounded-full bg-pink-500/40 
-                  text-white text-xs backdrop-blur-sm shadow"
+                className="px-3 py-1 rounded-full bg-pink-500/40
+                    text-white text-xs backdrop-blur-sm shadow"
               >
                 {tag}
               </span>
@@ -146,6 +204,6 @@ export default function ProfileCardContent({ profile }) {
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }
