@@ -190,13 +190,43 @@ export default function Chat({ myUserId }) {
 
   if (!ready) return null;
 
-  if (showMatchList) {
-    return (
-      <div className="relative min-h-screen px-4 pt-20 pb-32 bg-transparent backdrop-blur-md text-white overflow-hidden">
-        {/* matches list … */}
-      </div>
-    );
-  }
+ if (showMatchList) {
+  return (
+    <div className="relative min-h-screen px-4 pt-20 pb-32 bg-transparent backdrop-blur-md text-white overflow-y-auto">
+      <h2 className="text-xl font-bold text-center text-pink-500 mb-4">
+        Your Matches
+      </h2>
+
+      {matches.length === 0 ? (
+        <p className="text-center text-white/70">No matches yet 😢</p>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          {matches.map((m) => (
+            <div
+              key={m.id}
+              className="bg-white/10 rounded-xl p-3 text-center cursor-pointer hover:bg-white/20 transition"
+              onClick={() => {
+                navigate(`/chat?user=${m.id}`);
+                setShowMatchList(false);
+              }}
+            >
+              <img
+                src={m.images?.[0]}
+                alt=""
+                className="w-20 h-20 rounded-full mx-auto mb-2 object-cover border-2 border-pink-400"
+              />
+              <p className="font-semibold text-white">
+                {m.name}, {m.age}
+              </p>
+              <p className="text-xs text-white/60 truncate">{m.bio}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 
   const matchedUser = matches.find((u) => u.id === userId);
 
