@@ -52,6 +52,10 @@ export default function Chat({ myUserId }) {
   const chatRef = useRef(null);
   const stompClientRef = useRef(null);
 
+  // pagination state
+  const [page, setPage] = useState(0);
+  const [lastPage, setLastPage] = useState(false);
+
   // fetch matches
   useEffect(() => {
     const fetchMatches = async () => {
@@ -118,51 +122,56 @@ export default function Chat({ myUserId }) {
     return () => stompClient.deactivate();
   }, [myUserId]);
 
-  // fetch full history (load until no more pages)
-  const fetchFullHistory = async () => {
-    if (!userId) return;
-    let allMsgs = [];
-    let page = 0;
-    let last = false;
+  // fetch history by page
+  const fetchHistoryPage = async (pageToLoad, scrollToBottom = false) => {
+    if (!userId || lastPage) return;
+    setLoading(true);
+    try {
+      const res = await axiosInstance.get("/chat/history", {
+        params: {
+          user1: String(myUserId),
+          user2: String(userId),
+          page: pageToLoad,
+          size: 20,
+        },
+      });
 
-    while (!last) {
-      try {
-        const res = await axiosInstance.get("/chat/history", {
-          params: {
-            user1: String(myUserId),
-            user2: String(userId),
-            page,
-            size: 20,
-          },
-        });
+      const pageMsgs = res.data.content.map((m) => ({
+        text: m.content,
+        timestamp: m.timestamp,
+        sender: m.senderId === String(myUserId) ? "me" : "them",
+      }));
 
-        const pageMsgs = res.data.content.map((m) => ({
-          text: m.content,
-          timestamp: m.timestamp,
-          sender: m.senderId === String(myUserId) ? "me" : "them",
-        }));
+      setMessages((prev) => sortByTime([...pageMsgs, ...prev]));
+      setLastPage(res.data.last);
+      setPage(pageToLoad);
 
-        allMsgs = [...allMsgs, ...pageMsgs];
-        last = res.data.last;
-        page++;
-      } catch {
-        break;
+      if (scrollToBottom) {
+        setTimeout(() => {
+          smoothScrollTo(chatRef.current, chatRef.current.scrollHeight, 700);
+        }, 100);
       }
+    } catch {
+    } finally {
+      setLoading(false);
     }
-
-    setMessages(sortByTime(allMsgs));
-
-    // scroll to bottom once chat is loaded
-    setTimeout(() => {
-      smoothScrollTo(chatRef.current, chatRef.current.scrollHeight, 700);
-    }, 100);
   };
 
-  // reset on user change → fetch full history
+  // reset on user change → fetch latest page only
   useEffect(() => {
     setMessages([]);
-    fetchFullHistory();
+    setPage(0);
+    setLastPage(false);
+    fetchHistoryPage(0, true); // only latest msgs, scroll to bottom
   }, [userId, myUserId]);
+
+  // infinite scroll (load old msgs when user scrolls up)
+  const handleScroll = () => {
+    if (!chatRef.current) return;
+    if (chatRef.current.scrollTop < 50 && !loading && !lastPage) {
+      fetchHistoryPage(page + 1, false);
+    }
+  };
 
   // send message
   const handleSend = () => {
@@ -190,48 +199,46 @@ export default function Chat({ myUserId }) {
 
   if (!ready) return null;
 
-if (showMatchList) {
-  return (
-    <div className="relative min-h-screen px-4 pt-20 pb-32 bg-transparent backdrop-blur-md text-white overflow-y-auto">
-      <h2 className="text-2xl font-bold text-center text-white mb-6 flex items-center justify-center gap-2">
-        <span className="text-pink-400">💬</span> Chats
-      </h2>
+  if (showMatchList) {
+    return (
+      <div className="relative min-h-screen px-4 pt-20 pb-32 bg-transparent backdrop-blur-md text-white overflow-y-auto">
+        <h2 className="text-2xl font-bold text-center text-white mb-6 flex items-center justify-center gap-2">
+          <span className="text-pink-400">💬</span> Chats
+        </h2>
 
-      {matches.length === 0 ? (
-        <p className="text-center text-white/70">No matches yet 😢</p>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {matches.map((m) => (
-            <div
-              key={m.id}
-              className="flex items-center gap-4 bg-white/10 backdrop-blur-md rounded-2xl p-4 cursor-pointer hover:bg-white/20 transition"
-              onClick={() => {
-                navigate(`/chat?user=${m.id}`);
-                setShowMatchList(false);
-              }}
-            >
-              <img
-                src={m.images?.[0]}
-                alt={m.name}
-                className="w-16 h-16 rounded-full object-cover border-2 border-pink-400"
-              />
-              <div className="flex-1">
-                <h3 className="font-bold text-lg text-white">
-                  {m.name}, {m.age}
-                </h3>
-                <p className="text-sm text-white/70 flex items-center gap-1">
-                  Tap to chat <span>💬</span>
-                </p>
+        {matches.length === 0 ? (
+          <p className="text-center text-white/70">No matches yet 😢</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {matches.map((m) => (
+              <div
+                key={m.id}
+                className="flex items-center gap-4 bg-white/10 backdrop-blur-md rounded-2xl p-4 cursor-pointer hover:bg-white/20 transition"
+                onClick={() => {
+                  navigate(`/chat?user=${m.id}`);
+                  setShowMatchList(false);
+                }}
+              >
+                <img
+                  src={m.images?.[0]}
+                  alt={m.name}
+                  className="w-16 h-16 rounded-full object-cover border-2 border-pink-400"
+                />
+                <div className="flex-1">
+                  <h3 className="font-bold text-lg text-white">
+                    {m.name}, {m.age}
+                  </h3>
+                  <p className="text-sm text-white/70 flex items-center gap-1">
+                    Tap to chat <span>💬</span>
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   const matchedUser = matches.find((u) => u.id === userId);
 
@@ -265,6 +272,7 @@ if (showMatchList) {
       {/* Chat list */}
       <div
         ref={chatRef}
+        onScroll={handleScroll}
         className="flex-1 overflow-y-scroll bg-white/10 backdrop-blur-lg rounded-2xl p-4 mb-2 scroll-smooth"
         style={{
           WebkitOverflowScrolling: "touch",
@@ -318,7 +326,7 @@ if (showMatchList) {
       </div>
 
       {/* Input row with extra bottom padding */}
-      <div className="flex items-center gap-3 mt-3 w-full px-1 pb-4">
+      <div className="flex items-center gap-3 mt-3 w-full px-1 pb-6">
         <input
           type="text"
           placeholder="Type a message..."
