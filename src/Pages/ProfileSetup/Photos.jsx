@@ -525,7 +525,8 @@ const handleImageChange = (e) => {
       : "bg-gray-300 text-gray-500 cursor-not-allowed"
   }`}
 >
-  {isSubmitting ? "Finishing..." : "Finish"}
+{/*   {isSubmitting ? "Finishing..." : "Finish"} */}
+           {isSubmitting ? "Setting up your profile..." : "Setup Profile"}
 </motion.button>
 
 
