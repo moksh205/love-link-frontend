@@ -76,7 +76,7 @@ export default function Profile() {
           <img
             src={userProfile?.photos?.[0]?.base64 || "/default-profile.png"}
             alt={userProfile.name || "Profile"}
-            className="w-28 h-28 rounded-full object-cover" // ✅ Removed pink border
+            className="w-28 h-28 rounded-full object-cover object-center"
           />
         </div>
 
@@ -85,24 +85,28 @@ export default function Profile() {
           {userProfile.name}, {userProfile.age}
         </h1>
 
-{/*         {/* Bio */}
-        <p className="text-center text-white/80 mt-2 text-sm">
-          {userProfile.bio || userProfile.about}
-        </p>
+        {/* Bio (short tagline only) */}
+        {userProfile.bio && (
+          <p className="text-center text-white/80 mt-2 text-sm">
+            {userProfile.bio}
+          </p>
+        )}
 
         {/* Interests */}
-        <div className="flex justify-center gap-2 mt-3 flex-wrap">
-          {(userProfile.interests || []).map((tag, i) => (
-            <span
-              key={i}
-              className="bg-pink-200 text-pink-700 text-xs px-3 py-1 rounded-full"
-            >
-              {tag}
-            </span>
-          ))}
-        </div> */}
+        {userProfile.interests?.length > 0 && (
+          <div className="flex justify-center gap-2 mt-3 flex-wrap">
+            {userProfile.interests.map((tag, i) => (
+              <span
+                key={i}
+                className="bg-pink-200 text-pink-700 text-xs px-3 py-1 rounded-full"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
 
-        {/* About Me */}
+        {/* About Me (detailed) */}
         {userProfile.about && (
           <div className="mt-4 bg-white/20 backdrop-blur-sm text-pink-100 text-sm p-4 rounded-xl">
             <h3 className="font-semibold mb-2">✨ About Me:</h3>
