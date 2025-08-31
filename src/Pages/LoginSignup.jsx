@@ -646,7 +646,7 @@ export default function LoginSignup() {
     await axiosInstance.post("/users", { name, email, password });
     setOtpPhase(true);
     setEnteredOtp("");
-    toast.info("OTP sent to your email");
+    // toast.info("OTP sent to your email");
   } catch (err) {
     toast.error(err.response?.data || "Signup error", {
       toastId: "auth-toast",
