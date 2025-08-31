@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
-import profiles from "../data/profiles.json";
-import { FaUserCheck, FaHeart, FaTimes } from "react-icons/fa";
+import { FaUserCheck, FaHeart, FaTimes, FaRandom } from "react-icons/fa";
 import Confetti from "react-confetti";
 import { useWindowSize } from "@react-hook/window-size";
 import { motion } from "framer-motion";
-import PixelCard from "../components/PixelCard";
 import { useNavigate } from "react-router-dom";
 import axiosInstance, { fetchProfile } from "../utils/axios";
-import ProfileModal from "../components/ProfileModal"; // ✅ use ProfileModal
+import ProfileModal from "../components/ProfileModal";
 
 const tabs = ["Random Match", "Matches Received", "Matches Sent", "Match History"];
 
@@ -87,6 +85,24 @@ export default function Random() {
     fetchMatchData();
   }, []);
 
+  const fetchRandomProfile = async () => {
+    try {
+      setLoading(true);
+      const res = await axiosInstance.get("/api/random-profile");
+      if (res.data) {
+        setNewRandomMatch(res.data);
+        setSelectedProfile(res.data);
+      } else {
+        setNewRandomMatch(null);
+        setMessage("💭 No random profiles available. Try again later!");
+      }
+    } catch {
+      setMessage("⚠️ Failed to fetch random match.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const confirmMatch = async (id) => {
     if (!window.confirm("✅ Do you really want to accept this match?")) return;
     try {
@@ -128,6 +144,7 @@ export default function Random() {
   };
 
   const getData = () => {
+    if (activeTab === 0 && newRandomMatch) return [newRandomMatch];
     if (activeTab === 1) return matchData.received;
     if (activeTab === 2) return matchData.sent;
     if (activeTab === 3) return matchData.history;
@@ -184,8 +201,28 @@ export default function Random() {
         ))}
       </div>
 
+      {/* 🎲 Random Match Button */}
+      {activeTab === 0 && (
+        <div className="flex justify-center mb-6">
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            whileHover={{ scale: 1.05 }}
+            onClick={fetchRandomProfile}
+            className="flex items-center gap-2 bg-pink-500 hover:bg-pink-600 text-white px-6 py-3 rounded-full font-semibold shadow-lg transition"
+          >
+            <FaRandom /> Get Random Match
+          </motion.button>
+        </div>
+      )}
+
       {/* Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto z-10 relative">
+        {getData().length === 0 && (
+          <p className="text-center text-white/70 col-span-full">
+            💭 No profiles available right now. Please try again later!
+          </p>
+        )}
+
         {getData().map((user) => (
           <div
             key={user.id}
@@ -243,7 +280,7 @@ export default function Random() {
         ))}
       </div>
 
-      {/* ✅ Use ProfileModal */}
+      {/* ✅ Profile Modal */}
       {selectedProfile && (
         <ProfileModal
           profile={selectedProfile}
