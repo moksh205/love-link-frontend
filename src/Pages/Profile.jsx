@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
- import axiosInstance, { getUser } from "../utils/axios"; // Adjust path if needed
-
+import axiosInstance, { getUser } from "../utils/axios"; // Adjust path if needed
 import EditProfileModal from "./EditProfileModal"; // Adjust path if needed
 import { motion } from "framer-motion";
 import Loading from "../components/Loading";
@@ -10,69 +9,38 @@ export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
 
   const currentUser = getUser(); // User object stored in localStorage
-  const userId = currentUser; // Make sure user object has id field
-
-  // useEffect(() => {
-  //   if (!userId) return;
-
-  //   const fetchProfile = async () => {
-  //     try {
-  //       const response = await axiosInstance.get(`/user-profiles/${userId}`, {
-  //         // headers: {
-  //         //   Authorization: `Bearer ${getAccessToken()}`,
-  //         // },
-  //       });
-  //       // If your backend stores interests as JSON string, parse here:
-  //       let profileData = response.data;
-
-  //       // Optional: Parse interests if needed
-  //       if (typeof profileData.interests === "string") {
-  //         try {
-  //           profileData.interests = JSON.parse(profileData.interests);
-  //         } catch {
-  //           profileData.interests = [];
-  //         }
-  //       }
-
-  //       setUserProfile(profileData);
-  //     } catch (error) {
-  //       console.error("Failed to fetch profile:", error);
-  //     }
-  //   };
-
-  //   fetchProfile();
-  // }, [userId]);
-
+  const userId = currentUser; // Ensure this returns a valid user id
 
   const fetchProfile = async () => {
-  if (!userId) return;
+    if (!userId) return;
 
-  try {
-    const response = await axiosInstance.get(`/user-profiles/${userId}`);
-    let profileData = response.data;
+    try {
+      const response = await axiosInstance.get(`/user-profiles/${userId}`);
+      let profileData = response.data;
 
-    if (typeof profileData.interests === "string") {
-      try {
-        profileData.interests = JSON.parse(profileData.interests);
-      } catch {
-        profileData.interests = [];
+      if (typeof profileData.interests === "string") {
+        try {
+          profileData.interests = JSON.parse(profileData.interests);
+        } catch {
+          profileData.interests = [];
+        }
       }
+
+      setUserProfile(profileData);
+    } catch (error) {
+      // console.error("Failed to fetch profile:", error);
     }
+  };
 
-    setUserProfile(profileData);
-  } catch (error) {
-    // console.error("Failed to fetch profile:", error);
-  }
-};
-
-useEffect(() => {
-  fetchProfile();
-}, [userId]);
-
+  useEffect(() => {
+    fetchProfile();
+  }, [userId]);
 
   if (!userProfile) {
     return (
-      <div className="text-center mt-10 text-white"><Loading></Loading></div>
+      <div className="text-center mt-10 text-white">
+        <Loading />
+      </div>
     );
   }
 
@@ -80,24 +48,20 @@ useEffect(() => {
     <div className="flex flex-col items-center min-h-screen py-10 px-4 bg-transparent">
       {/* Profile Card */}
       <div className="w-full max-w-md bg-white/10 backdrop-blur-md rounded-3xl p-6 shadow-xl border border-white/20 relative">
-     {/* Feedback Button (inside card but lower) */}
-<motion.a
-  href="https://forms.gle/oTTDef1pZKT8Azgu9"
-  target="_blank"
-  rel="noopener noreferrer"
-  whileHover={{ scale: 1.1 }}
-  whileTap={{ scale: 0.95 }}
-  className="fixed top-6 left-6 bg-white/20 backdrop-blur-md border border-white/30 
+        {/* Feedback Button */}
+        <motion.a
+          href="https://forms.gle/oTTDef1pZKT8Azgu9"
+          target="_blank"
+          rel="noopener noreferrer"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+          className="fixed top-6 left-6 bg-white/20 backdrop-blur-md border border-white/30 
              text-white px-3 py-1 rounded-full shadow-lg text-xs font-medium 
              hover:bg-white/30 transition-all z-50"
->
-  Feedback
-</motion.a>
+        >
+          Feedback
+        </motion.a>
 
-
-       
-       
-       
         {/* Edit Button */}
         <button
           onClick={() => setIsEditing(true)}
@@ -112,8 +76,7 @@ useEffect(() => {
           <img
             src={userProfile?.photos?.[0]?.base64 || "/default-profile.png"}
             alt={userProfile.name || "Profile"}
-            className="w-28 h-28 r
-            ounded-full border-4 border-pink-500 object-cover"
+            className="w-28 h-28 rounded-full object-cover" // ✅ Removed pink border
           />
         </div>
 
@@ -187,21 +150,14 @@ useEffect(() => {
 
       {/* Edit Modal */}
       {isEditing && (
-        // <EditProfileModal
-        //   profile={userProfile}
-        //   onClose={() => setIsEditing(false)}
-        //   onSave={(updated) => setUserProfile(updated)}
-        // />
-
         <EditProfileModal
-  profile={userProfile}
-  onClose={() => setIsEditing(false)}
-  onSave={() => {
-    fetchProfile(); // 🔁 Refetch updated profile
-    setIsEditing(false);
-  }}
-/>
-
+          profile={userProfile}
+          onClose={() => setIsEditing(false)}
+          onSave={() => {
+            fetchProfile(); // 🔁 Refetch updated profile
+            setIsEditing(false);
+          }}
+        />
       )}
     </div>
   );
