@@ -302,10 +302,28 @@ export default function Chat({ myUserId }) {
         </button>
       </div>
 
-      {/* Preview modal */}
+     {/* Preview modal */}
       {previewProfile && (
         <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center">
-          {/* ... modal same as before ... */}
+          <div className="bg-white rounded-xl p-6 max-w-md w-full relative">
+            <button
+              onClick={() => setPreviewProfile(null)}
+              className="absolute top-2 right-2 text-black"
+            >
+              ✖
+            </button>
+            <img
+              src={previewProfile.images?.[0]}
+              alt=""
+              className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-pink-400 object-cover"
+            />
+            <h2 className="text-xl font-bold text-center text-pink-600">
+              {previewProfile.name}, {previewProfile.age}
+            </h2>
+            <p className="text-center text-gray-600">
+              {previewProfile.bio}
+            </p>
+          </div>
         </div>
       )}
     </div>
