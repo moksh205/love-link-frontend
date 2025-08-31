@@ -29,6 +29,7 @@ export default function Chat({ myUserId }) {
   const chatRef = useRef(null);
   const stompClientRef = useRef(null);
 
+  // fetch matches
   useEffect(() => {
     const fetchMatches = async () => {
       try {
@@ -46,9 +47,7 @@ export default function Chat({ myUserId }) {
           }),
         }));
         setMatches(transformed);
-      } catch (error) {
-        // console.error("Failed to load matches:", error);
-      }
+      } catch (error) {}
     };
     fetchMatches();
   }, []);
@@ -58,6 +57,7 @@ export default function Chat({ myUserId }) {
     setReady(true);
   }, [userId]);
 
+  // always scroll to bottom when new message arrives
   useEffect(() => {
     if (chatRef.current) {
       chatRef.current.scrollTo({
@@ -67,6 +67,7 @@ export default function Chat({ myUserId }) {
     }
   }, [messages, isTyping]);
 
+  // websocket connection
   useEffect(() => {
     if (!myUserId) return;
 
@@ -94,6 +95,7 @@ export default function Chat({ myUserId }) {
     return () => stompClient.deactivate();
   }, [myUserId]);
 
+  // fetch chat history
   const fetchHistory = async (reset = false) => {
     if (!userId || loading || (!hasMore && !reset)) return;
 
@@ -109,25 +111,26 @@ export default function Chat({ myUserId }) {
       });
 
       const newMessages = res.data.content
-        .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
         .map((m) => ({
           text: m.content,
           timestamp: m.timestamp,
           sender: m.senderId === String(myUserId) ? "me" : "them",
-        }));
+        }))
+        .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
       setMessages((prev) =>
-        reset ? newMessages : [...newMessages, ...prev]
+        reset ? newMessages : [...newMessages, ...prev].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
       );
+
       setHasMore(!res.data.last);
       setPage((p) => (reset ? 1 : p + 1));
     } catch (err) {
-      // console.error("Failed fetching history:", err);
     } finally {
       setLoading(false);
     }
   };
 
+  // reset on user change
   useEffect(() => {
     setMessages([]);
     setPage(0);
@@ -135,6 +138,7 @@ export default function Chat({ myUserId }) {
     fetchHistory(true);
   }, [userId, myUserId]);
 
+  // infinite scroll (load old messages)
   useEffect(() => {
     const chatEl = chatRef.current;
     if (!chatEl) return;
@@ -145,8 +149,7 @@ export default function Chat({ myUserId }) {
 
         fetchHistory().then(() => {
           const newScrollHeight = chatRef.current.scrollHeight;
-          chatRef.current.scrollTop =
-            newScrollHeight - prevScrollHeight;
+          chatRef.current.scrollTop = newScrollHeight - prevScrollHeight;
         });
       }
     };
@@ -263,7 +266,7 @@ export default function Chat({ myUserId }) {
 
       <div ref={chatRef} className="flex-1 overflow-y-auto bg-white/10 backdrop-blur-lg rounded-2xl p-4 mb-2">
         {loading && <div className="text-center text-white/50 text-sm mb-3">
-        <Loading></Loading>
+          <Loading />
         </div>}
         {messages.length === 0 && !isTyping && <p className="text-center text-white/60">Start chatting now!</p>}
         {messages.map((msg, i) => (
