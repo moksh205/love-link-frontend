@@ -150,7 +150,7 @@ export default function ProfileModal({ profile, onClose }) {
           {/* Communication Style */}
 {profile?.communicationStyle && (
   <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
-    <h3 className="font-semibold mb-1">📱 Communication Style:</h3>
+    
     <p>{profile.communicationStyle}</p>
   </div>
 )}
@@ -158,7 +158,7 @@ export default function ProfileModal({ profile, onClose }) {
 {/* Love Language */}
 {profile?.loveLanguage && (
   <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
-    <h3 className="font-semibold mb-1">💞 Love Language:</h3>
+
     <p>{profile.loveLanguage}</p>
   </div>
 )}
@@ -166,7 +166,7 @@ export default function ProfileModal({ profile, onClose }) {
 {/* Intellectual Turn-On */}
 {profile?.intellectualTurnOn && (
   <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
-    <h3 className="font-semibold mb-1">🧠 Intellectual Turn-On:</h3>
+    
     <p>{profile.intellectualTurnOn}</p>
   </div>
 )}
@@ -174,7 +174,6 @@ export default function ProfileModal({ profile, onClose }) {
 {/* Weekend Vibe */}
 {profile?.weekendVibe && (
   <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
-    <h3 className="font-semibold mb-1">📺 Weekend Vibe:</h3>
     <p>{profile.weekendVibe}</p>
   </div>
 )}
