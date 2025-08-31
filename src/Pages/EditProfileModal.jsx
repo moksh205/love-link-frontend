@@ -21,7 +21,7 @@ const lifestyleOptions = {
 const communicationStyles = { label: "Communication Style", key: "communicationStyle", options: ["📱 Big time texter", "📞 Phone caller", "🎥 Video chatter", "😅 Bad texter", "🧍 Better in person"] };
 const loveLanguages = { label: "Love Language", key: "loveLanguage", options: ["🎁 Presents", "🫂 Touch", "💬 Compliments", "🕰️ Time together", "💡 Thoughtful gestures"] };
 const intellectualTurnOns = { label: "Intellectual Turn-On", key: "intellectualTurnOn", options: ["🧠 Deep conversations", "⚡ Quick wit", "🎨 Creative thinker", "🔍 Curiosity", "🚀 Ambition"] };
-const weekendVibes = { label: "Weekend Vibe", key: "weekendVibe", options: ["📺 Chill & Netflix", "🎉 Party hard", "⛰️ Nature escape", "💻 Coding marathon", "🛁 Self-care & rest"] };
+const weekendVibes = { label: "Weekend Vibe", key: "weekendVibe", options: ["📺 Chill & Netflix", "🎉 Party hard", "⛰️ Nature escape", "🍔 Foodie adventures", "🛁 Self-care & rest"] };
 
 export default function EditProfileModal({ profile, onClose, onSave }) {
   const [isSaving, setIsSaving] = useState(false);
@@ -29,13 +29,10 @@ export default function EditProfileModal({ profile, onClose, onSave }) {
   const [expandedSection, setExpandedSection] = useState(null);
 
   const [name, setName] = useState(profile.name || "");
-  // const [age, setAge] = useState(profile.birthdate ? new Date().getFullYear() - new Date(profile.birthdate).getFullYear() : "");
   const [age, setAge] = useState(profile.age || "");
-
   const [bio, setBio] = useState(profile.about || "");
   const [branch, setBranch] = useState(profile.branch || "");
   const [zodiac, setZodiac] = useState(profile.zodiacSign || "");
-  // const [pronouns, setPronouns] = useState(profile.pronouns || "");
 
   const [gender, setGender] = useState(genderOptions.includes(profile.gender) ? profile.gender : "Custom");
   const [customGender, setCustomGender] = useState(genderOptions.includes(profile.gender) ? "" : (profile.gender || ""));
@@ -52,136 +49,112 @@ export default function EditProfileModal({ profile, onClose, onSave }) {
     partyStyle: profile.partyStyle || ""
   });
 
-const [images, setImages] = useState(
-  (profile.photos || []).map(photo => ({
-    url: photo.base64 || photo.url,
-    fileName: photo.url ? photo.url.split("/").pop() : null, // ✅ store filename from full URL
-    file: null
-  }))
-);
+  // ✅ Always prefer base64 for display, url only for deletion
+  const [images, setImages] = useState(
+    (profile.photos || []).map(photo => ({
+      url: photo.base64 || photo.url,
+      fileName: photo.url ? photo.url.split("/").pop() : null,
+      file: null
+    }))
+  );
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-  // const handleImageChange = (e) => {
-  //   const files = Array.from(e.target.files);
-  //   const newImages = files.slice(0, 6 - images.length).map((file) => ({
-  //     url: URL.createObjectURL(file),
-  //     file
-  //   }));
-  //   setImages((prev) => [...prev, ...newImages]);
-  // };
-
-//   const handleImageChange = (e) => {
-//   const files = Array.from(e.target.files);
-//   const allowedCount = 6 - images.length;
-
-//   const validFiles = [];
-
-//   for (const file of files) {
-//     if (!ALLOWED_TYPES.includes(file.type)) {
-//       toast.error(`File "${file.name}" is not a supported image format.`);
-//       continue;
-//     }
-//     if (file.size > MAX_IMAGE_SIZE) {
-//       toast.error(`File "${file.name}" exceeds max size of 5MB.`);
-//       continue;
-//     }
-//     validFiles.push(file);
-//     if (validFiles.length >= allowedCount) break;
-//   }
-
-//   const newImages = validFiles.map(file => ({
-//     url: URL.createObjectURL(file),
-//     file
-//   }));
-
-//   setImages(prev => [...prev, ...newImages]);
-// };
-
-
-
-const handleImageChange = (e) => {
-  const file = e.target.files[0]; // Only pick the first file
-
-  if (!file) return;
-
-  if (!ALLOWED_TYPES.includes(file.type)) {
-    toast.error(`File "${file.name}" is not a supported image format.`);
-    return;
-  }
-
-  if (file.size > MAX_IMAGE_SIZE) {
-    toast.error(`File "${file.name}" exceeds max size of 5MB.`);
-    return;
-  }
-
-  const newImage = {
-    url: URL.createObjectURL(file),
-    file
-  };
-
-  setImages(prev => [...prev, newImage]);
-
-  // Clear input so same file can be re-uploaded if needed
-  e.target.value = '';
-};
-
-
-//  const handleDelete = async (index) => {
-//   const img = images[index];
-
-//   if (!img.file && img.fileName) {
-//     // try {
-//       const relativePath = `/uploads/${img.fileName}`;
-//       await axiosInstance.delete("/user-profiles/image", {
-//         // headers: {
-//         //   Authorization: `Bearer ${getAccessToken()}`
-//         // },
-//         data: {
-//           userId: getUser(),
-//           imageUrl: relativePath
-//         }
-//       });
-//     // } 
-//     // catch (error) {
-//     //   console.error("Failed to delete image from server:", error);
-//     //   alert("Failed to delete image from server.");
-//     //   return;
-//     // }
-//   }
-
-//   setImages(prev => prev.filter((_, i) => i !== index));
-// };
-
-
-const handleDelete = async (index) => {
-  const img = images[index];
-
-  if (img.file) {
-    URL.revokeObjectURL(img.url);
-  }
-
-  if (!img.file && img.fileName) {
-    try {
-      const relativePath = `/uploads/${img.fileName}`;
-      await axiosInstance.delete("/user-profiles/image", {
-        data: {
-          userId: getUser(),
-          imageUrl: relativePath
-        }
-      });
-      toast.success("Image deleted successfully");
-    } catch (error) {
-      // console.error("Failed to delete image from server:", error);
-      // toast.error("Failed to delete image from server.");
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      toast.error(`File "${file.name}" is not a supported image format.`);
       return;
     }
-  }
 
-  setImages(prev => prev.filter((_, i) => i !== index));
-};
+    if (file.size > MAX_IMAGE_SIZE) {
+      toast.error(`File "${file.name}" exceeds max size of 5MB.`);
+      return;
+    }
 
+    const newImage = {
+      url: URL.createObjectURL(file),
+      file
+    };
 
+    setImages(prev => [...prev, newImage]);
+    e.target.value = '';
+  };
 
+  const handleDelete = async (index) => {
+    const img = images[index];
+
+    if (img.file) {
+      URL.revokeObjectURL(img.url);
+    }
+
+    if (!img.file && img.fileName) {
+      try {
+        const relativePath = `/uploads/${img.fileName}`;
+        await axiosInstance.delete("/user-profiles/image", {
+          data: {
+            userId: getUser(),
+            imageUrl: relativePath
+          }
+        });
+        toast.success("Image deleted successfully");
+      } catch {
+        return;
+      }
+    }
+
+    setImages(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+
+    const profileData = {
+      name,
+      age,
+      gender: finalGender,
+      branch,
+      about: bio,
+      zodiacSign: zodiac,
+      communicationStyle,
+      loveLanguage,
+      intellectualTurnOn,
+      weekendVibe,
+      relationshipGoal: lifestyle.relationshipGoal,
+      petPreference: lifestyle.petPreference,
+      partyStyle: lifestyle.partyStyle,
+    };
+
+    const formData = new FormData();
+    formData.append("profile", new Blob([JSON.stringify(profileData)], { type: "application/json" }));
+
+    images.forEach((img) => {
+      if (img.file) {
+        formData.append("images", img.file);
+      }
+    });
+
+    const user = getUser();
+    if (!user) {
+      setIsSaving(false);
+      return;
+    }
+
+    formData.append("userId", user);
+
+    try {
+      await axiosInstance.post("/user-profiles", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      onSave();
+      onClose();
+    } catch (err) {
+      toast.error("Failed to save profile.");
+      console.error(err);
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const renderChips = (options, selected, setSelected) => (
     <div className="flex flex-wrap gap-2 mt-2">
@@ -212,118 +185,6 @@ const handleDelete = async (index) => {
     </div>
   );
 
-//  const handleSave = async () => {
-//   // const birthYear = age ? `${new Date().getFullYear() - age}-01-01` : null;
-
-//   const profileData = {
-//     name,
-//     age,
-//     // birthdate: birthYear,
-//     gender: finalGender,
-//     branch,
-//     about: bio,
-//     zodiacSign: zodiac,
-//     communicationStyle,
-//     loveLanguage,
-//     intellectualTurnOn,
-//     weekendVibe,
-//     relationshipGoal: lifestyle.relationshipGoal,
-//     petPreference: lifestyle.petPreference,
-//     partyStyle: lifestyle.partyStyle,
-//   };
-
-//   const formData = new FormData();
-
-//   // Append the profile object as JSON Blob
-//   formData.append("profile", new Blob([JSON.stringify(profileData)], { type: "application/json" }));
-
-//   // Append images
-//   images.forEach((img, index) => {
-//     if (img.file) {
-//       formData.append("images", img.file); // key must match @RequestPart("images")
-//     }
-//   });
-
-//    const user = getUser();
-//       if (!user) {
-//         //toast.error("User not found");
-//         return;
-//       }
-
-//   formData.append("userId", user); // Ensure userId is present
-
-//   // try {
-//     await axiosInstance.post("/user-profiles", formData, {
-//       headers: {
-//         // Authorization: `Bearer ${getAccessToken()}`,
-//         "Content-Type": "multipart/form-data", // Optional, Axios will set it correctly
-//       },
-//     });
-//     // onSave({ ...profile, ...profileData });
-// onSave(); // Just trigger the fetch in parent
-
-//     onClose();
-//   // } catch (err) {
-//   //   console.error("Save failed:", err);
-//   //   alert("Something went wrong while saving.");
-//   // }
-// };
-
-
-const handleSave = async () => {
-  setIsSaving(true);
-
-  const profileData = {
-    name,
-    age,
-    gender: finalGender,
-    branch,
-    about: bio,
-    zodiacSign: zodiac,
-    communicationStyle,
-    loveLanguage,
-    intellectualTurnOn,
-    weekendVibe,
-    relationshipGoal: lifestyle.relationshipGoal,
-    petPreference: lifestyle.petPreference,
-    partyStyle: lifestyle.partyStyle,
-  };
-
-  const formData = new FormData();
-  formData.append("profile", new Blob([JSON.stringify(profileData)], { type: "application/json" }));
-
-  images.forEach((img) => {
-    if (img.file) {
-      formData.append("images", img.file);
-    }
-  });
-
-  const user = getUser();
-  if (!user) {
-    setIsSaving(false);
-    return;
-  }
-
-  formData.append("userId", user);
-
-  try {
-    await axiosInstance.post("/user-profiles", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    });
-    onSave(); // Refresh parent data
-    onClose(); // Close modal
-  } catch (err) {
-    toast.error("Failed to save profile.");
-    console.error(err);
-  } finally {
-    setIsSaving(false);
-  }
-};
-
-
-
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }} transition={{ duration: 0.2 }}
@@ -333,43 +194,21 @@ const handleSave = async () => {
 
         {/* Tabs */}
         <div className="flex justify-center my-4">
-          {["edit"].map(t => (
-            <button key={t} onClick={() => setTab(t)}
-              className={`px-4 py-1 mx-1 rounded-full text-sm font-medium transition ${tab === t ? "bg-pink-500 text-white" : "bg-white/20 text-white/70 hover:bg-white/30"}`}
+          {"edit" && (
+            <button onClick={() => setTab("edit")}
+              className={`px-4 py-1 mx-1 rounded-full text-sm font-medium transition ${tab === "edit" ? "bg-pink-500 text-white" : "bg-white/20 text-white/70 hover:bg-white/30"}`}
             >
-              {t.charAt(0).toUpperCase() + t.slice(1)}
+              Edit
             </button>
-          ))}
+          )}
         </div>
 
         <div className="overflow-y-auto max-h-[calc(90vh-3rem)] px-6 pb-32">
           {tab === "edit" ? (
             <div className="space-y-4">
-<input
-  type="text"
-  value={name}
-  onChange={e => setName(e.target.value)}
-  placeholder="Name"
-  className="w-full px-4 py-2 rounded-lg bg-white/10 text-white no-border"
-/>
-
-              {/* <input type="number" value={age} onChange={e => setAge(e.target.value)} placeholder="Age" className="w-full px-4 py-2 rounded-lg border border-white/30 bg-white/10 text-white" /> */}
-<input
-  type="number"
-  value={age}
-  onChange={e => setAge(Number(e.target.value))}
-  placeholder="Age"
-  className="w-full px-4 py-2 rounded-lg bg-white/10 text-white no-spin no-border"
-/>
-
-<textarea
-  value={bio}
-  onChange={e => setBio(e.target.value)}
-  placeholder="About Me"
-  rows={3}
-  className="w-full px-4 py-2 rounded-lg bg-white/10 text-white no-resize no-border"
-/>
-
+              <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Name" className="w-full px-4 py-2 rounded-lg bg-white/10 text-white no-border" />
+              <input type="number" value={age} onChange={e => setAge(Number(e.target.value))} placeholder="Age" className="w-full px-4 py-2 rounded-lg bg-white/10 text-white no-spin no-border" />
+              <textarea value={bio} onChange={e => setBio(e.target.value)} placeholder="About Me" rows={3} className="w-full px-4 py-2 rounded-lg bg-white/10 text-white no-resize no-border" />
 
               <SectionRow label="Branch" value={branch} onClick={() => setExpandedSection(expandedSection === "branch" ? null : "branch")} />
               {expandedSection === "branch" && renderChips(branchOptions, branch, setBranch)}
@@ -377,41 +216,17 @@ const handleSave = async () => {
               <SectionRow label="Zodiac Sign" value={zodiac} onClick={() => setExpandedSection(expandedSection === "zodiac" ? null : "zodiac")} />
               {expandedSection === "zodiac" && renderChips(zodiacOptions, zodiac, setZodiac)}
 
-              {/* <SectionRow label="Pronouns" value={pronouns} onClick={() => setExpandedSection(expandedSection === "pronouns" ? null : "pronouns")} />
-              {expandedSection === "pronouns" && (
-                <input
-                  type="text"
-                  value={pronouns}
-                  onChange={e => setPronouns(e.target.value)}
-                  placeholder="Pronouns"
-                  className="w-full px-4 py-2 rounded-lg border border-white/30 bg-white/10 text-white"
-                />
-              )} */}
-
               <SectionRow label="Gender" value={finalGender || "Select"} onClick={() => setExpandedSection(expandedSection === "gender" ? null : "gender")} />
               {expandedSection === "gender" && (
                 <div className="mt-2 space-y-2">
                   {genderOptions.map(option => (
                     <label key={option} className="flex items-center space-x-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="gender"
-                        value={option}
-                        checked={gender === option}
-                        onChange={() => setGender(option)}
-                        className="accent-pink-500"
-                      />
+                      <input type="radio" name="gender" value={option} checked={gender === option} onChange={() => setGender(option)} className="accent-pink-500" />
                       <span>{option}</span>
                     </label>
                   ))}
                   {gender === "Custom" && (
-                    <input
-                      type="text"
-                      value={customGender}
-                      onChange={e => setCustomGender(e.target.value)}
-                      placeholder="Custom gender"
-                      className="w-full px-4 py-2 rounded-lg border border-white/30 bg-white/10 text-white mt-2"
-                    />
+                    <input type="text" value={customGender} onChange={e => setCustomGender(e.target.value)} placeholder="Custom gender" className="w-full px-4 py-2 rounded-lg border border-white/30 bg-white/10 text-white mt-2" />
                   )}
                 </div>
               )}
@@ -440,71 +255,42 @@ const handleSave = async () => {
               {/* Images Upload */}
               <div className="mt-6">
                 <p className="text-white font-medium mb-2">Photos (max 6)</p>
-
-<div className="text-xs text-white/70 mb-2">
-  ⚠️ Deleting is instant, but adding a photo requires clicking <strong>“Save Profile”</strong>.<br />
-  You can’t delete your only photo unless a new one is added first.
-</div>
-
-
+                <div className="text-xs text-white/70 mb-2">
+                  ⚠️ Deleting is instant, but adding a photo requires clicking <strong>“Save Profile”</strong>.<br />
+                  You can’t delete your only photo unless a new one is added first.
+                </div>
                 <div className="flex flex-wrap gap-4">
                   {images.map((img, idx) => (
                     <div key={idx} className="relative w-24 h-24 rounded-lg overflow-hidden border border-white/30">
-                      <img src={img.url} alt={`User photo ${idx + 1}`} className="object-cover w-full h-full" />
-                      <button
-                        className="absolute top-1 right-1 bg-black/50 rounded-full p-1 text-white hover:text-red-400"
-                        onClick={() => handleDelete(idx)}
-                      >
+                      <img src={img.url} alt={`User photo ${idx + 1}`} className="object-cover object-center w-full h-full" />
+                      <button className="absolute top-1 right-1 bg-black/50 rounded-full p-1 text-white hover:text-red-400" onClick={() => handleDelete(idx)}>
                         <MdDelete size={18} />
                       </button>
                     </div>
                   ))}
-                 {images.length < 6 && (
-  <label className="w-24 h-24 flex items-center justify-center border border-white/30 rounded-lg cursor-pointer text-white/60 hover:text-white transition">
-    +
-    <input
-      type="file"
-      accept="image/jpeg,image/jpg,image/png"
-      onChange={handleImageChange}
-      className="hidden"
-      disabled={images.length >= 6}
-    />
-  </label>
-)}
-
+                  {images.length < 6 && (
+                    <label className="w-24 h-24 flex items-center justify-center border border-white/30 rounded-lg cursor-pointer text-white/60 hover:text-white transition">
+                      +
+                      <input type="file" accept="image/jpeg,image/jpg,image/png" onChange={handleImageChange} className="hidden" disabled={images.length >= 6} />
+                    </label>
+                  )}
                 </div>
               </div>
 
-              {/* <button
-                onClick={handleSave}
-                className="w-full mt-8 py-3 rounded-full bg-pink-600 text-white font-semibold hover:bg-pink-700 transition"
-              >
-                Save Profile
-              </button> */}
-
-
-              <button
-  onClick={handleSave}
-  disabled={isSaving}
-  className={`w-full mt-8 py-3 rounded-full font-semibold transition ${
-    isSaving
-      ? "bg-pink-400 cursor-not-allowed"
-      : "bg-pink-600 hover:bg-pink-700 text-white"
-  }`}
->
-  {isSaving ? "Saving..." : "Save Profile"}
-</button>
-
+              <button onClick={handleSave} disabled={isSaving} className={`w-full mt-8 py-3 rounded-full font-semibold transition ${isSaving ? "bg-pink-400 cursor-not-allowed" : "bg-pink-600 hover:bg-pink-700 text-white"}`}>
+                {isSaving ? "Saving..." : "Save Profile"}
+              </button>
             </div>
           ) : (
             <ProfileCard profile={{
               ...profile,
               name, about: bio, branch, zodiacSign: zodiac,
-              //  pronouns,
-              gender: finalGender, communicationStyle, loveLanguage, intellectualTurnOn, weekendVibe,
+              gender: finalGender,
+              communicationStyle, loveLanguage, intellectualTurnOn, weekendVibe,
               relationshipGoal: lifestyle.relationshipGoal,
               petPreference: lifestyle.petPreference,
               partyStyle: lifestyle.partyStyle,
+              // ✅ always prefer base64
               photoUrls: images.map(img => img.url)
             }} />
           )}
