@@ -15,9 +15,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
 // ✅ Register service worker (needed for PWA install prompt)
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("/sw.js") // sw.js should be in your public/ folder
-      .then((reg) => console.log("✅ Service Worker registered:", reg))
-      .catch((err) => console.log("❌ SW registration failed:", err));
+    navigator.serviceWorker.register("/sw.js").then(() => {}).catch(() => {});
   });
 }
