@@ -55,7 +55,6 @@ export default function Chat({ myUserId }) {
   // pagination state
   const [page, setPage] = useState(0);
   const [lastPage, setLastPage] = useState(false);
-  const [totalPages, setTotalPages] = useState(0);
 
   // fetch matches
   useEffect(() => {
@@ -106,7 +105,6 @@ export default function Chat({ myUserId }) {
 
           setMessages((prev) => sortByTime([...prev, incoming]));
 
-          // only scroll if user is near bottom
           if (isNearBottom(chatRef.current)) {
             smoothScrollTo(
               chatRef.current,
@@ -124,9 +122,8 @@ export default function Chat({ myUserId }) {
   }, [myUserId]);
 
   // fetch history by page
-  const fetchHistoryPage = async (pageToLoad, { appendTop = false, scrollToBottom = false } = {}) => {
-    if (!userId) return;
-    if (lastPage && appendTop) return; // no more older msgs
+  const fetchHistoryPage = async (pageToLoad, scrollToBottom = false) => {
+    if (!userId || lastPage) return;
     setLoading(true);
     try {
       const res = await axiosInstance.get("/chat/history", {
@@ -144,13 +141,9 @@ export default function Chat({ myUserId }) {
         sender: m.senderId === String(myUserId) ? "me" : "them",
       }));
 
-      setMessages((prev) =>
-        appendTop ? sortByTime([...pageMsgs, ...prev]) : sortByTime([...prev, ...pageMsgs])
-      );
-
+      setMessages((prev) => sortByTime([...pageMsgs, ...prev]));
       setLastPage(res.data.last);
       setPage(pageToLoad);
-      setTotalPages(res.data.totalPages);
 
       if (scrollToBottom) {
         setTimeout(() => {
@@ -163,40 +156,19 @@ export default function Chat({ myUserId }) {
     }
   };
 
-  // reset on user change → fetch latest page only
+  // reset on user change → fetch page 0 (normal)
   useEffect(() => {
-    if (!userId || !myUserId) return;
-    const loadLatest = async () => {
-      setMessages([]);
-      setPage(0);
-      setLastPage(false);
-      setTotalPages(0);
-
-      // first get the last page index
-      const metaRes = await axiosInstance.get("/chat/history", {
-        params: {
-          user1: String(myUserId),
-          user2: String(userId),
-          page: 0,
-          size: 1,
-        },
-      });
-      const total = metaRes.data.totalPages;
-      setTotalPages(total);
-
-      if (total > 0) {
-        const lastPageIndex = total - 1;
-        fetchHistoryPage(lastPageIndex, { scrollToBottom: true });
-      }
-    };
-    loadLatest();
+    setMessages([]);
+    setPage(0);
+    setLastPage(false);
+    fetchHistoryPage(0, true);
   }, [userId, myUserId]);
 
-  // infinite scroll (load old msgs when user scrolls up)
+  // infinite scroll
   const handleScroll = () => {
     if (!chatRef.current) return;
     if (chatRef.current.scrollTop < 50 && !loading && !lastPage) {
-      fetchHistoryPage(page - 1, { appendTop: true });
+      fetchHistoryPage(page + 1, false);
     }
   };
 
@@ -352,7 +324,7 @@ export default function Chat({ myUserId }) {
         )}
       </div>
 
-      {/* Input row with extra bottom padding */}
+      {/* Input row */}
       <div className="flex items-center gap-3 mt-3 w-full px-1 pb-6">
         <input
           type="text"
