@@ -616,21 +616,47 @@ export default function LoginSignup() {
         return;
       }
 
+      // if (!isLogin) {
+      //   // Signup flow
+      //   if (!validatePassword(password)) {
+      //     toast.error(
+      //       "Password must have 1 capital, 1 symbol, 1 number",
+      //       { toastId: "auth-toast" }
+      //     );
+      //     return;
+      //   }
+      //   await axiosInstance.post("/users", { name, email, password });
+      //   setOtpPhase(true);
+      //   setEnteredOtp("");
+      //   toast.info("OTP sent to your email");
+      //   return;
+      // } 
+
       if (!isLogin) {
-        // Signup flow
-        if (!validatePassword(password)) {
-          toast.error(
-            "Password must have 1 capital, 1 symbol, 1 number",
-            { toastId: "auth-toast" }
-          );
-          return;
-        }
-        await axiosInstance.post("/users", { name, email, password });
-        setOtpPhase(true);
-        setEnteredOtp("");
-        toast.info("OTP sent to your email");
-        return;
-      } else {
+  if (!validatePassword(password)) {
+    toast.error(
+      "Password must have 1 capital, 1 symbol, 1 number",
+      { toastId: "auth-toast" }
+    );
+    return;
+  }
+  setIsSubmitting(true); // ✅ Add this line
+  try {
+    await axiosInstance.post("/users", { name, email, password });
+    setOtpPhase(true);
+    setEnteredOtp("");
+    toast.info("OTP sent to your email");
+  } catch (err) {
+    toast.error(err.response?.data || "Signup error", {
+      toastId: "auth-toast",
+    });
+  } finally {
+    setIsSubmitting(false); // ✅ Add this line
+  }
+  return;
+}
+
+      else {
         // Login flow
         try {
           const res = await axiosInstance.post("/users/login", { email, password });
@@ -712,7 +738,7 @@ export default function LoginSignup() {
           </button>
           <div className="text-sm text-white/80 text-center mt-3">
             Didn’t receive OTP?{" "}
-            <span
+            {/* <span
               className="underline cursor-pointer text-rose-300"
               onClick={async () => {
                 if (isResendingOtp) return;
@@ -728,7 +754,31 @@ export default function LoginSignup() {
               }}
             >
               Resend OTP
-            </span>
+            </span> */}
+
+
+
+<span
+  className={`underline cursor-pointer text-rose-300 ${
+    isResendingOtp ? "opacity-50 pointer-events-none" : ""
+  }`} // ✅ Add this to disable and dim the text
+  onClick={async () => {
+    if (isResendingOtp) return;
+    setIsResendingOtp(true);
+    try {
+      await axiosInstance.post("/users/resend-otp", { email: form.email });
+      toast.success("OTP resent!");
+    } catch {
+      toast.error("Failed to resend OTP");
+    } finally {
+      setIsResendingOtp(false);
+    }
+  }}
+>
+  {isResendingOtp ? "Resending..." : "Resend OTP"} {/* ✅ Dynamic label */}
+</span>
+
+
           </div>
         </motion.div>
       </AuthWrapper>
@@ -768,7 +818,7 @@ export default function LoginSignup() {
             />
           )}
 
-          <motion.button
+          {/* <motion.button
             type="submit"
             className="w-full py-3 bg-rose-600 text-white rounded-xl hover:bg-rose-700 transition"
             disabled={isOtpSending}
@@ -780,7 +830,27 @@ export default function LoginSignup() {
                 ? "Send OTP"
                 : "Login"
               : "Sign Up"}
-          </motion.button>
+          </motion.button> */}
+
+
+          <motion.button
+  type="submit"
+  className="w-full py-3 bg-rose-600 text-white rounded-xl hover:bg-rose-700 transition"
+  disabled={isOtpSending || isSubmitting} // ✅ Add isSubmitting
+>
+  {isOtpSending
+    ? "Sending OTP..."
+    : isSubmitting
+    ? isLogin
+      ? "Logging in..."
+      : "Registering..." // ✅ Custom text while submitting
+    : isLogin
+    ? forgotMode
+      ? "Send OTP"
+      : "Login"
+    : "Sign Up"}
+</motion.button>
+
 
           {isLogin && !forgotMode && (
             <div
