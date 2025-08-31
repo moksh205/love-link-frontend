@@ -55,6 +55,7 @@ export default function Chat({ myUserId }) {
   // pagination state
   const [page, setPage] = useState(0);
   const [lastPage, setLastPage] = useState(false);
+  const [totalPages, setTotalPages] = useState(0);
 
   // fetch matches
   useEffect(() => {
@@ -123,8 +124,9 @@ export default function Chat({ myUserId }) {
   }, [myUserId]);
 
   // fetch history by page
-  const fetchHistoryPage = async (pageToLoad, scrollToBottom = false) => {
-    if (!userId || lastPage) return;
+  const fetchHistoryPage = async (pageToLoad, { appendTop = false, scrollToBottom = false } = {}) => {
+    if (!userId) return;
+    if (lastPage && appendTop) return; // no more older msgs
     setLoading(true);
     try {
       const res = await axiosInstance.get("/chat/history", {
@@ -142,9 +144,13 @@ export default function Chat({ myUserId }) {
         sender: m.senderId === String(myUserId) ? "me" : "them",
       }));
 
-      setMessages((prev) => sortByTime([...pageMsgs, ...prev]));
+      setMessages((prev) =>
+        appendTop ? sortByTime([...pageMsgs, ...prev]) : sortByTime([...prev, ...pageMsgs])
+      );
+
       setLastPage(res.data.last);
       setPage(pageToLoad);
+      setTotalPages(res.data.totalPages);
 
       if (scrollToBottom) {
         setTimeout(() => {
@@ -159,17 +165,38 @@ export default function Chat({ myUserId }) {
 
   // reset on user change → fetch latest page only
   useEffect(() => {
-    setMessages([]);
-    setPage(0);
-    setLastPage(false);
-    fetchHistoryPage(0, true); // only latest msgs, scroll to bottom
+    if (!userId || !myUserId) return;
+    const loadLatest = async () => {
+      setMessages([]);
+      setPage(0);
+      setLastPage(false);
+      setTotalPages(0);
+
+      // first get the last page index
+      const metaRes = await axiosInstance.get("/chat/history", {
+        params: {
+          user1: String(myUserId),
+          user2: String(userId),
+          page: 0,
+          size: 1,
+        },
+      });
+      const total = metaRes.data.totalPages;
+      setTotalPages(total);
+
+      if (total > 0) {
+        const lastPageIndex = total - 1;
+        fetchHistoryPage(lastPageIndex, { scrollToBottom: true });
+      }
+    };
+    loadLatest();
   }, [userId, myUserId]);
 
   // infinite scroll (load old msgs when user scrolls up)
   const handleScroll = () => {
     if (!chatRef.current) return;
     if (chatRef.current.scrollTop < 50 && !loading && !lastPage) {
-      fetchHistoryPage(page + 1, false);
+      fetchHistoryPage(page - 1, { appendTop: true });
     }
   };
 
