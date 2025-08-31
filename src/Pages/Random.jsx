@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { FaUserCheck, FaHeart, FaTimes, FaRandom } from "react-icons/fa";
+import profiles from "../data/profiles.json";
+import { FaUserCheck, FaHeart, FaTimes } from "react-icons/fa";
 import Confetti from "react-confetti";
 import { useWindowSize } from "@react-hook/window-size";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import PixelCard from "../components/PixelCard";
 import { useNavigate } from "react-router-dom";
 import axiosInstance, { fetchProfile } from "../utils/axios";
-import ProfileModal from "../components/ProfileModal";
+import ProfileModal from "../components/ProfileModal"; // ✅ use ProfileModal
 
 const tabs = ["Random Match", "Matches Received", "Matches Sent", "Match History"];
 
@@ -16,22 +18,23 @@ export default function Random() {
   const [matchData, setMatchData] = useState({ received: [], sent: [], history: [] });
   const [currentUser, setCurrentUser] = useState(null);
   const [message, setMessage] = useState("");
-  const [selectedProfile, setSelectedProfile] = useState(null);
+  const [selectedProfile, setSelectedProfile] = useState(null); // ✅ replaced showProfile
   const [loading, setLoading] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [newRandomMatch, setNewRandomMatch] = useState(null);
   const [width, height] = useWindowSize();
 
+  // ✅ check gender
   useEffect(() => {
     const loadProfile = async () => {
       try {
         const data = await fetchProfile();
+        setCurrentUser(data);
         if (!data.gender || typeof data.gender !== "string" || !data.gender.trim()) {
           setShowGenderPopup(true);
           setLoading(false);
         } else {
           setShowGenderPopup(false);
-          setCurrentUser(data);
         }
       } catch {
         setLoading(false);
@@ -40,6 +43,7 @@ export default function Random() {
     loadProfile();
   }, []);
 
+  // ✅ load matches
   useEffect(() => {
     const fetchMatchData = async () => {
       try {
@@ -59,20 +63,14 @@ export default function Random() {
           images: p.photos?.map((photo) => photo.base64 || photo.url) || [],
         });
 
-        setMatchData({
+        const newData = {
           received: receivedRes.data.content.map(transformProfile),
           sent: sentRes.data.content.map(transformProfile),
           history: historyRes.data.content.map(transformProfile),
-        });
+        };
 
-        localStorage.setItem(
-          "matchData",
-          JSON.stringify({
-            received: receivedRes.data.content.map(transformProfile),
-            sent: sentRes.data.content.map(transformProfile),
-            history: historyRes.data.content.map(transformProfile),
-          })
-        );
+        setMatchData(newData);
+        localStorage.setItem("matchData", JSON.stringify(newData));
       } catch {
         setMessage("⚠️ Failed to load matches. Please try again.");
       } finally {
@@ -82,32 +80,49 @@ export default function Random() {
 
     const local = localStorage.getItem("matchData");
     if (local) setMatchData(JSON.parse(local));
+
     fetchMatchData();
   }, []);
 
-  const fetchRandomProfile = async () => {
+  // ✅ random match
+  const makeMatch = async () => {
+    setLoading(true);
+    setMessage("");
+    setNewRandomMatch(null);
+
     try {
-      setLoading(true);
-      const res = await axiosInstance.get("/api/random-profile");
-      if (res.data) {
-        setNewRandomMatch(res.data);
-        setSelectedProfile(res.data);
+      const res = await axiosInstance.post("/actions/random-match");
+      const match = res.data;
+
+      const updated = {
+        ...matchData,
+        sent: [...matchData.sent, { ...match, confirmed: false }],
+      };
+      setMatchData(updated);
+      localStorage.setItem("matchData", JSON.stringify(updated));
+
+      setNewRandomMatch(match);
+      setMessage(`💘 You sent a match to ${match.name}`);
+    } catch (err) {
+      if (err.response?.status === 404) {
+        setMessage("😔 No more matches available.");
+      } else if (err.response?.status === 401) {
+        setMessage("❌ You must be logged in to match.");
       } else {
-        setNewRandomMatch(null);
-        setMessage("💭 No random profiles available. Try again later!");
+        setMessage("⚠️ Something went wrong.");
       }
-    } catch {
-      setMessage("⚠️ Failed to fetch random match.");
     } finally {
       setLoading(false);
+      setTimeout(() => setNewRandomMatch(null), 6000);
     }
   };
 
+  // ✅ confirm match
   const confirmMatch = async (id) => {
-    if (!window.confirm("✅ Do you really want to accept this match?")) return;
     try {
       await axiosInstance.post(`/actions/match/${id}/approve`);
       const profile = matchData.received.find((p) => p.id === id);
+
       const updated = {
         ...matchData,
         received: matchData.received.filter((p) => p.id !== id),
@@ -130,11 +145,14 @@ export default function Random() {
     }
   };
 
+  // ✅ reject match
   const rejectMatch = async (id) => {
-    if (!window.confirm("❌ Are you sure you want to decline this match?")) return;
     try {
       await axiosInstance.post(`/actions/match/${id}/reject`);
-      const updated = { ...matchData, received: matchData.received.filter((p) => p.id !== id) };
+      const updated = {
+        ...matchData,
+        received: matchData.received.filter((p) => p.id !== id),
+      };
       setMatchData(updated);
       localStorage.setItem("matchData", JSON.stringify(updated));
       setMessage("❌ Match declined.");
@@ -144,13 +162,13 @@ export default function Random() {
   };
 
   const getData = () => {
-    if (activeTab === 0 && newRandomMatch) return [newRandomMatch];
     if (activeTab === 1) return matchData.received;
     if (activeTab === 2) return matchData.sent;
     if (activeTab === 3) return matchData.history;
     return [];
   };
 
+  // ✅ gender popup
   if (showGenderPopup) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-4">
@@ -172,7 +190,7 @@ export default function Random() {
 
   return (
     <div className="relative min-h-screen px-4 pt-20 pb-32 bg-transparent backdrop-blur-md text-white overflow-hidden">
-      {/* Background glow */}
+      {/* background glow */}
       <div className="absolute w-72 h-72 bg-pink-300 opacity-20 rounded-full blur-3xl top-0 left-0 animate-pulse" />
       <div className="absolute w-72 h-72 bg-purple-300 opacity-20 rounded-full blur-3xl bottom-0 right-0 animate-pulse" />
 
@@ -201,28 +219,61 @@ export default function Random() {
         ))}
       </div>
 
-      {/* 🎲 Random Match Button */}
+      {/* Random Match Button */}
       {activeTab === 0 && (
-        <div className="flex justify-center mb-6">
+        <div className="text-center mb-6 z-10 relative">
           <motion.button
-            whileTap={{ scale: 0.9 }}
-            whileHover={{ scale: 1.05 }}
-            onClick={fetchRandomProfile}
-            className="flex items-center gap-2 bg-pink-500 hover:bg-pink-600 text-white px-6 py-3 rounded-full font-semibold shadow-lg transition"
+            whileTap={{ scale: 0.92 }}
+            whileHover={{ scale: 1.03 }}
+            onClick={makeMatch}
+            disabled={loading}
+            className="bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-600 hover:to-pink-600 text-white font-semibold py-2 px-6 rounded-full shadow-lg transition-all duration-200 disabled:opacity-50"
           >
-            <FaRandom /> Get Random Match
+            {loading ? "Matching..." : "Make a Random Match"}
           </motion.button>
+          {message && <p className="text-sm text-white/80 mt-2">{message}</p>}
         </div>
       )}
 
+      {/* Animated Card Reveal */}
+      <AnimatePresence>
+        {newRandomMatch && (
+          <motion.div
+            key="match-card"
+            initial={{ opacity: 0, y: 80, scale: 0.8 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 80, scale: 0.8 }}
+            transition={{ duration: 0.5, type: "spring", stiffness: 120, damping: 20 }}
+            className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm p-4"
+          >
+            <PixelCard variant="gold" autoReveal className="w-full max-w-xs relative">
+              <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center text-white z-20">
+                <img
+                  src={newRandomMatch.photos?.[0]?.base64 || newRandomMatch.photos?.[0]?.url || ""}
+                  alt={newRandomMatch.name}
+                  className="w-24 h-24 rounded-full border-4 border-white object-cover mb-4"
+                />
+                <h2 className="text-lg font-bold">
+                  {newRandomMatch.name}, {newRandomMatch.age}
+                </h2>
+                <p className="text-white/80 mt-2 text-sm">{newRandomMatch.bio}</p>
+                <p className="mt-4 text-green-300 text-sm">
+                  🎉 You sent a match to {newRandomMatch.name}
+                </p>
+              </div>
+              <button
+                onClick={() => setNewRandomMatch(null)}
+                className="absolute top-2 right-2 z-30 text-white bg-black/40 hover:bg-black/60 p-1 rounded-full"
+              >
+                ✖
+              </button>
+            </PixelCard>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto z-10 relative">
-        {getData().length === 0 && (
-          <p className="text-center text-white/70 col-span-full">
-            💭 No profiles available right now. Please try again later!
-          </p>
-        )}
-
         {getData().map((user) => (
           <div
             key={user.id}
@@ -241,9 +292,7 @@ export default function Random() {
               className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-white/30"
             />
             <div className="flex-1">
-              <h2 className="text-lg font-bold text-white">
-                {user.name}, {user.age}
-              </h2>
+              <h2 className="text-lg font-bold text-white">{user.name}, {user.age}</h2>
               <p className="text-xs text-white/70 mt-1">{user.bio}</p>
 
               {activeTab === 1 && (
@@ -280,7 +329,7 @@ export default function Random() {
         ))}
       </div>
 
-      {/* ✅ Profile Modal */}
+      {/* ✅ ProfileModal */}
       {selectedProfile && (
         <ProfileModal
           profile={selectedProfile}
