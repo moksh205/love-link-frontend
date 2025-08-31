@@ -218,32 +218,62 @@ const ALLOWED_TYPES = [
   // };
 
 
-  const handleImageChange = (e) => {
-  const files = Array.from(e.target.files);
-  const allowedCount = 6 - images.length;
-  const validFiles = [];
+//   const handleImageChange = (e) => {
+//   const files = Array.from(e.target.files);
+//   const allowedCount = 6 - images.length;
+//   const validFiles = [];
 
-  for (const file of files) {
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      // You can show toast error here if you want:
-      // toast.error(`File "${file.name}" is not a supported image format.`);
-      continue;
-    }
-    if (file.size > MAX_IMAGE_SIZE) {
-      // toast.error(`File "${file.name}" exceeds max size of 5MB.`);
-      continue;
-    }
-    validFiles.push(file);
-    if (validFiles.length >= allowedCount) break;
+//   for (const file of files) {
+//     if (!ALLOWED_TYPES.includes(file.type)) {
+//       // You can show toast error here if you want:
+//       // toast.error(`File "${file.name}" is not a supported image format.`);
+//       continue;
+//     }
+//     if (file.size > MAX_IMAGE_SIZE) {
+//       // toast.error(`File "${file.name}" exceeds max size of 5MB.`);
+//       continue;
+//     }
+//     validFiles.push(file);
+//     if (validFiles.length >= allowedCount) break;
+//   }
+
+//   const newImages = validFiles.map((file) => ({
+//     url: URL.createObjectURL(file),
+//     file,
+//   }));
+
+//   setImages((prev) => [...prev, ...newImages]);
+// };
+
+
+
+
+const handleImageChange = (e) => {
+  const file = e.target.files?.[0]; // Only take the first selected file
+
+  if (!file) return;
+
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    // Optionally show error with toast
+    return;
   }
 
-  const newImages = validFiles.map((file) => ({
+  if (file.size > MAX_IMAGE_SIZE) {
+    // Optionally show error with toast
+    return;
+  }
+
+  const newImage = {
     url: URL.createObjectURL(file),
     file,
-  }));
+  };
 
-  setImages((prev) => [...prev, ...newImages]);
+  setImages((prev) => [...prev, newImage]);
+
+  // Reset input so the same file can be selected again if needed
+  e.target.value = "";
 };
+
 
   // const handleDelete = (index) => {
   //   setImages((prev) => prev.filter((_, i) => i !== index));
@@ -406,7 +436,7 @@ const ALLOWED_TYPES = [
             multiple
           /> */}
 
-          <input
+          {/* <input
   id="image-upload"
   type="file"
   accept="image/jpeg,image/jpg,image/png,image/gif,image/webp,image/avif"
@@ -414,7 +444,19 @@ const ALLOWED_TYPES = [
   className="hidden"
   multiple
   disabled={images.length >= 6}
+/> */}
+
+
+<input
+  id="image-upload"
+  type="file"
+  accept="image/jpeg,image/jpg,image/png,image/gif,image/webp,image/avif"
+  onChange={handleImageChange}
+  className="hidden"
+  multiple // ✅ keep this if you want to allow multiple file selection, but still use only one
+  disabled={images.length >= 6}
 />
+
 
         </div>
 
