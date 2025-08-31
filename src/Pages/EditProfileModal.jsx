@@ -69,32 +69,70 @@ const [images, setImages] = useState(
   //   setImages((prev) => [...prev, ...newImages]);
   // };
 
-  const handleImageChange = (e) => {
-  const files = Array.from(e.target.files);
-  const allowedCount = 6 - images.length;
+//   const handleImageChange = (e) => {
+//   const files = Array.from(e.target.files);
+//   const allowedCount = 6 - images.length;
 
-  const validFiles = [];
+//   const validFiles = [];
 
-  for (const file of files) {
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      toast.error(`File "${file.name}" is not a supported image format.`);
-      continue;
-    }
-    if (file.size > MAX_IMAGE_SIZE) {
-      toast.error(`File "${file.name}" exceeds max size of 5MB.`);
-      continue;
-    }
-    validFiles.push(file);
-    if (validFiles.length >= allowedCount) break;
+//   for (const file of files) {
+//     if (!ALLOWED_TYPES.includes(file.type)) {
+//       toast.error(`File "${file.name}" is not a supported image format.`);
+//       continue;
+//     }
+//     if (file.size > MAX_IMAGE_SIZE) {
+//       toast.error(`File "${file.name}" exceeds max size of 5MB.`);
+//       continue;
+//     }
+//     validFiles.push(file);
+//     if (validFiles.length >= allowedCount) break;
+//   }
+
+//   const newImages = validFiles.map(file => ({
+//     url: URL.createObjectURL(file),
+//     file
+//   }));
+
+//   setImages(prev => [...prev, ...newImages]);
+// };
+
+
+
+
+
+const handleImageChange = (e) => {
+  const file = e.target.files[0]; // Only pick the first file
+
+  if (!file) return;
+
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    toast.error(`File "${file.name}" is not a supported image format.`);
+    return;
   }
 
-  const newImages = validFiles.map(file => ({
+  if (file.size > MAX_IMAGE_SIZE) {
+    toast.error(`File "${file.name}" exceeds max size of 5MB.`);
+    return;
+  }
+
+  const newImage = {
     url: URL.createObjectURL(file),
     file
-  }));
+  };
 
-  setImages(prev => [...prev, ...newImages]);
+  setImages(prev => [...prev, newImage]);
+
+  // Clear input so same file can be re-uploaded if needed
+  e.target.value = '';
 };
+
+
+
+
+
+
+
+
 
 //  const handleDelete = async (index) => {
 //   const img = images[index];
@@ -375,7 +413,7 @@ onSave(); // Just trigger the fetch in parent
                       </button>
                     </div>
                   ))}
-                  {images.length < 6 && (
+                  {/* {images.length < 6 && (
                     <label className="w-24 h-24 flex items-center justify-center border border-white/30 rounded-lg cursor-pointer text-white/60 hover:text-white transition">
                       +
                       {/* <input type="file" accept="image/*" multiple onChange={handleImageChange} className="hidden" /> */}
@@ -391,7 +429,22 @@ onSave(); // Just trigger the fetch in parent
 
                     
                     </label>
-                  )}
+                  )} */}
+
+
+                  {images.length < 6 && (
+  <label className="w-24 h-24 flex items-center justify-center border border-white/30 rounded-lg cursor-pointer text-white/60 hover:text-white transition">
+    +
+    <input
+      type="file"
+      accept="image/jpeg,image/jpg,image/png"
+      onChange={handleImageChange}
+      className="hidden"
+      disabled={images.length >= 6}
+    />
+  </label>
+)}
+
                 </div>
               </div>
 
