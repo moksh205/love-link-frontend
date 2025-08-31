@@ -539,7 +539,7 @@ import Banned from "./Banned";
 import Maintenance from "./Maintenance";
 import { Eye, EyeOff } from "lucide-react";
 
-// ✅ Memoized Lottie so it doesn't re-render on typing
+// ✅ Memoized Lottie to prevent re-render on typing
 const CoupleLottie = memo(() => (
   <Lottie animationData={coupleAnimation} loop className="w-28 mx-auto mb-4" />
 ));
@@ -570,10 +570,11 @@ export default function LoginSignup() {
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
+  // ✅ Password validation: at least 1 capital, 1 number, 1 symbol
   const validatePassword = (pass) =>
     /[A-Z]/.test(pass) && /[0-9]/.test(pass) && /[!@#$%^&*]/.test(pass);
 
-  // 🟢 Handle submit for login/signup/forgot
+  // 🟢 Handle login/signup/forgot
   const handleSubmit = async (e) => {
     e.preventDefault();
     const { name, email, password } = form;
@@ -582,6 +583,12 @@ export default function LoginSignup() {
       toast.error("Please fill all fields", { toastId: "auth-toast" });
       return;
     }
+
+    // ✅ Only allow JIIT email (commented)
+    // if (!email.endsWith("@mail.jiit.ac.in")) {
+    //   toast.error("Only JIIT email allowed", { toastId: "auth-toast" });
+    //   return;
+    // }
 
     try {
       if (forgotMode) {
@@ -612,7 +619,10 @@ export default function LoginSignup() {
       if (!isLogin) {
         // Signup flow
         if (!validatePassword(password)) {
-          toast.error("Password must have 1 capital, 1 symbol, 1 number", { toastId: "auth-toast" });
+          toast.error(
+            "Password must have 1 capital, 1 symbol, 1 number",
+            { toastId: "auth-toast" }
+          );
           return;
         }
         await axiosInstance.post("/users", { name, email, password });
@@ -657,6 +667,7 @@ export default function LoginSignup() {
     }
   };
 
+  // 🟢 OTP verification
   const handleOtpVerification = async () => {
     try {
       const res = await axiosInstance.post("/users/verify-otp", {
@@ -671,7 +682,7 @@ export default function LoginSignup() {
     }
   };
 
-  // 🛑 Special cases
+  // 🛑 Special screens
   if (isBanned) return <Banned />;
   if (isMaintenance) return <Maintenance />;
 
@@ -762,7 +773,13 @@ export default function LoginSignup() {
             className="w-full py-3 bg-rose-600 text-white rounded-xl hover:bg-rose-700 transition"
             disabled={isOtpSending}
           >
-            {isOtpSending ? "Sending OTP..." : isLogin ? (forgotMode ? "Send OTP" : "Login") : "Sign Up"}
+            {isOtpSending
+              ? "Sending OTP..."
+              : isLogin
+              ? forgotMode
+                ? "Send OTP"
+                : "Login"
+              : "Sign Up"}
           </motion.button>
 
           {isLogin && !forgotMode && (
@@ -852,7 +869,7 @@ export default function LoginSignup() {
 
 /* 🔹 Helper Components */
 
-// Wrapper with background
+// Wrapper with animated background
 function AuthWrapper({ children }) {
   return (
     <div className="relative min-h-screen w-full overflow-hidden">
@@ -867,11 +884,17 @@ function AuthWrapper({ children }) {
   );
 }
 
-// Password input with eye toggle
-function PasswordInput({ value, onChange, showPassword, setShowPassword, placeholder = "Password" }) {
+// ✅ Password input with toggle eye visible only if typing
+const PasswordInput = memo(function PasswordInput({
+  value,
+  onChange,
+  showPassword,
+  setShowPassword,
+  placeholder = "Password",
+}) {
   return (
     <div className="relative">
-      <motion.input
+      <input
         type={showPassword ? "text" : "password"}
         name="password"
         value={value}
@@ -879,12 +902,14 @@ function PasswordInput({ value, onChange, showPassword, setShowPassword, placeho
         placeholder={placeholder}
         className="w-full p-3 rounded-xl bg-white text-black placeholder-black outline-none focus:ring-2 focus:ring-pink-500 pr-10"
       />
-      <span
-        className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-600"
-        onClick={() => setShowPassword(!showPassword)}
-      >
-        {showPassword ? <EyeOff size={24} strokeWidth={2.4} /> : <Eye size={24} strokeWidth={2.4} />}
-      </span>
+      {value && (
+        <span
+          className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-600"
+          onClick={() => setShowPassword(!showPassword)}
+        >
+          {showPassword ? <EyeOff size={24} strokeWidth={2.4} /> : <Eye size={24} strokeWidth={2.4} />}
+        </span>
+      )}
     </div>
   );
-}
+});
