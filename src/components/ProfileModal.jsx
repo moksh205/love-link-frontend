@@ -127,7 +127,7 @@ export default function ProfileModal({ profile, onClose }) {
           <p className="text-sm mt-1 text-white/90">{profile?.bio || ""}</p>
 
           {/* Interests */}
-          <div className="mt-3 flex flex-wrap gap-2">
+          {/* <div className="mt-3 flex flex-wrap gap-2">
             {(profile?.interests || []).map((tag, i) => (
               <span
                 key={i}
@@ -136,7 +136,7 @@ export default function ProfileModal({ profile, onClose }) {
                 {tag}
               </span>
             ))}
-          </div>
+          </div> */}
 
           {/* About Section */}
           {profile?.about && (
@@ -145,6 +145,39 @@ export default function ProfileModal({ profile, onClose }) {
               <p>{profile.about}</p>
             </div>
           )}
+
+          {/* Communication Style */}
+{profile?.communicationStyle && (
+  <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
+    <h3 className="font-semibold mb-1">📱 Communication Style:</h3>
+    <p>{profile.communicationStyle}</p>
+  </div>
+)}
+
+{/* Love Language */}
+{profile?.loveLanguage && (
+  <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
+    <h3 className="font-semibold mb-1">💞 Love Language:</h3>
+    <p>{profile.loveLanguage}</p>
+  </div>
+)}
+
+{/* Intellectual Turn-On */}
+{profile?.intellectualTurnOn && (
+  <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
+    <h3 className="font-semibold mb-1">🧠 Intellectual Turn-On:</h3>
+    <p>{profile.intellectualTurnOn}</p>
+  </div>
+)}
+
+{/* Weekend Vibe */}
+{profile?.weekendVibe && (
+  <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
+    <h3 className="font-semibold mb-1">📺 Weekend Vibe:</h3>
+    <p>{profile.weekendVibe}</p>
+  </div>
+)}
+
         </div>
 
         {/* Close Button */}
