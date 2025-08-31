@@ -18,13 +18,14 @@ const lifestyleOptions = {
   partyStyle: ["🎉 Party animal", "🛋️ Chill at home", "🎭 Depends on mood", "🙃 Rarely go out"]
 };
 
-
 const communicationStyles = { label: "Communication Style", key: "communicationStyle", options: ["📱 Big time texter", "📞 Phone caller", "🎥 Video chatter", "😅 Bad texter", "🧍 Better in person"] };
 const loveLanguages = { label: "Love Language", key: "loveLanguage", options: ["🎁 Presents", "🫂 Touch", "💬 Compliments", "🕰️ Time together", "💡 Thoughtful gestures"] };
 const intellectualTurnOns = { label: "Intellectual Turn-On", key: "intellectualTurnOn", options: ["🧠 Deep conversations", "⚡ Quick wit", "🎨 Creative thinker", "🔍 Curiosity", "🚀 Ambition"] };
-const weekendVibes = { label: "Weekend Vibe", key: "weekendVibe", options: ["📺 Chill & Netflix", "🎉 Party hard", "⛰️ Nature escape", "🍔 Foodie adventures", "🛁 Self-care & rest"] };
+const weekendVibes = { label: "Weekend Vibe", key: "weekendVibe", options: ["📺 Chill & Netflix", "🎉 Party hard", "⛰️ Nature escape", "💻 Coding marathon", "🛁 Self-care & rest"] };
 
 export default function EditProfileModal({ profile, onClose, onSave }) {
+  const [isSaving, setIsSaving] = useState(false);
+
   const [tab, setTab] = useState("edit");
   const [expandedSection, setExpandedSection] = useState(null);
 
@@ -212,13 +213,70 @@ const handleDelete = async (index) => {
     </div>
   );
 
- const handleSave = async () => {
-  // const birthYear = age ? `${new Date().getFullYear() - age}-01-01` : null;
+//  const handleSave = async () => {
+//   // const birthYear = age ? `${new Date().getFullYear() - age}-01-01` : null;
+
+//   const profileData = {
+//     name,
+//     age,
+//     // birthdate: birthYear,
+//     gender: finalGender,
+//     branch,
+//     about: bio,
+//     zodiacSign: zodiac,
+//     communicationStyle,
+//     loveLanguage,
+//     intellectualTurnOn,
+//     weekendVibe,
+//     relationshipGoal: lifestyle.relationshipGoal,
+//     petPreference: lifestyle.petPreference,
+//     partyStyle: lifestyle.partyStyle,
+//   };
+
+//   const formData = new FormData();
+
+//   // Append the profile object as JSON Blob
+//   formData.append("profile", new Blob([JSON.stringify(profileData)], { type: "application/json" }));
+
+//   // Append images
+//   images.forEach((img, index) => {
+//     if (img.file) {
+//       formData.append("images", img.file); // key must match @RequestPart("images")
+//     }
+//   });
+
+//    const user = getUser();
+//       if (!user) {
+//         //toast.error("User not found");
+//         return;
+//       }
+
+//   formData.append("userId", user); // Ensure userId is present
+
+//   // try {
+//     await axiosInstance.post("/user-profiles", formData, {
+//       headers: {
+//         // Authorization: `Bearer ${getAccessToken()}`,
+//         "Content-Type": "multipart/form-data", // Optional, Axios will set it correctly
+//       },
+//     });
+//     // onSave({ ...profile, ...profileData });
+// onSave(); // Just trigger the fetch in parent
+
+//     onClose();
+//   // } catch (err) {
+//   //   console.error("Save failed:", err);
+//   //   alert("Something went wrong while saving.");
+//   // }
+// };
+
+
+const handleSave = async () => {
+  setIsSaving(true);
 
   const profileData = {
     name,
     age,
-    // birthdate: birthYear,
     gender: finalGender,
     branch,
     about: bio,
@@ -233,41 +291,38 @@ const handleDelete = async (index) => {
   };
 
   const formData = new FormData();
-
-  // Append the profile object as JSON Blob
   formData.append("profile", new Blob([JSON.stringify(profileData)], { type: "application/json" }));
 
-  // Append images
-  images.forEach((img, index) => {
+  images.forEach((img) => {
     if (img.file) {
-      formData.append("images", img.file); // key must match @RequestPart("images")
+      formData.append("images", img.file);
     }
   });
 
-   const user = getUser();
-      if (!user) {
-        //toast.error("User not found");
-        return;
-      }
+  const user = getUser();
+  if (!user) {
+    setIsSaving(false);
+    return;
+  }
 
-  formData.append("userId", user); // Ensure userId is present
+  formData.append("userId", user);
 
-  // try {
+  try {
     await axiosInstance.post("/user-profiles", formData, {
       headers: {
-        // Authorization: `Bearer ${getAccessToken()}`,
-        "Content-Type": "multipart/form-data", // Optional, Axios will set it correctly
+        "Content-Type": "multipart/form-data",
       },
     });
-    // onSave({ ...profile, ...profileData });
-onSave(); // Just trigger the fetch in parent
-
-    onClose();
-  // } catch (err) {
-  //   console.error("Save failed:", err);
-  //   alert("Something went wrong while saving.");
-  // }
+    onSave(); // Refresh parent data
+    onClose(); // Close modal
+  } catch (err) {
+    toast.error("Failed to save profile.");
+    console.error(err);
+  } finally {
+    setIsSaving(false);
+  }
 };
+
 
 
   return (
@@ -421,12 +476,26 @@ onSave(); // Just trigger the fetch in parent
                 </div>
               </div>
 
-              <button
+              {/* <button
                 onClick={handleSave}
                 className="w-full mt-8 py-3 rounded-full bg-pink-600 text-white font-semibold hover:bg-pink-700 transition"
               >
                 Save Profile
-              </button>
+              </button> */}
+
+
+              <button
+  onClick={handleSave}
+  disabled={isSaving}
+  className={`w-full mt-8 py-3 rounded-full font-semibold transition ${
+    isSaving
+      ? "bg-pink-400 cursor-not-allowed"
+      : "bg-pink-600 hover:bg-pink-700 text-white"
+  }`}
+>
+  {isSaving ? "Saving..." : "Save Profile"}
+</button>
+
             </div>
           ) : (
             <ProfileCard profile={{
