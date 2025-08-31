@@ -239,6 +239,7 @@ const ALLOWED_TYPES = [
 //     if (validFiles.length >= allowedCount) break;
 //   }
 
+  
 //   const newImages = validFiles.map((file) => ({
 //     url: URL.createObjectURL(file),
 //     file,
