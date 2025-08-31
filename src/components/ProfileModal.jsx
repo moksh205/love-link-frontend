@@ -76,7 +76,6 @@
 //     </div>
 //   );
 // }
-
 import { useState } from "react";
 
 export default function ProfileModal({ profile, onClose }) {
@@ -104,6 +103,15 @@ export default function ProfileModal({ profile, onClose }) {
     );
   };
 
+  // Collect all "tags" together (interests + custom fields)
+  const tags = [
+    ...(profile?.interests || []),
+    profile?.communicationStyle,
+    profile?.loveLanguage,
+    profile?.intellectualTurnOn,
+    profile?.weekendVibe,
+  ].filter(Boolean); // remove null/undefined
+
   return (
     <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center">
       <div
@@ -127,17 +135,19 @@ export default function ProfileModal({ profile, onClose }) {
           </h2>
           <p className="text-sm mt-1 text-white/90">{profile?.bio || ""}</p>
 
-          {/* Interests */}
-          {/* <div className="mt-3 flex flex-wrap gap-2">
-            {(profile?.interests || []).map((tag, i) => (
-              <span
-                key={i}
-                className="text-xs bg-white/20 px-2 py-1 rounded-full backdrop-blur-sm"
-              >
-                {tag}
-              </span>
-            ))}
-          </div> */}
+          {/* Interests & Tags */}
+          {tags.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {tags.map((tag, i) => (
+                <span
+                  key={i}
+                  className="text-xs bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm border border-white/20 shadow-sm"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
 
           {/* About Section */}
           {profile?.about && (
@@ -146,38 +156,6 @@ export default function ProfileModal({ profile, onClose }) {
               <p>{profile.about}</p>
             </div>
           )}
-
-          {/* Communication Style */}
-{profile?.communicationStyle && (
-  <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
-    
-    <p>{profile.communicationStyle}</p>
-  </div>
-)}
-
-{/* Love Language */}
-{profile?.loveLanguage && (
-  <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
-
-    <p>{profile.loveLanguage}</p>
-  </div>
-)}
-
-{/* Intellectual Turn-On */}
-{profile?.intellectualTurnOn && (
-  <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
-    
-    <p>{profile.intellectualTurnOn}</p>
-  </div>
-)}
-
-{/* Weekend Vibe */}
-{profile?.weekendVibe && (
-  <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
-    <p>{profile.weekendVibe}</p>
-  </div>
-)}
-
         </div>
 
         {/* Close Button */}
