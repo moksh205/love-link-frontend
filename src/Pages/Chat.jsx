@@ -201,7 +201,7 @@ export default function Chat({ myUserId }) {
   if (showMatchList) {
     return (
       <div className="relative min-h-screen px-4 pt-20 pb-32 bg-transparent backdrop-blur-md text-white overflow-y-auto">
-        <h2 className="text-2xl font-bold text-center text-white mb-6 flex items-center justify-center gap-2">
+        <h2 className="text-3xl sm:text-4xl font-bold text-center mb-6 drop-shadow z-10 relative">
           <span className="text-pink-400">💬</span> Chats
         </h2>
 
