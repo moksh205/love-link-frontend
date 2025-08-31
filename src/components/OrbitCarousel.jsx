@@ -12,7 +12,7 @@ import neha from "../assets/neha.jpeg"
 const cards = [
   {
     name: "Moksh Gupta",
-    age: 21,
+    age: 20,
     branch: "BCA",
     image: moksh,
     tags: ["💻 Coding", "🎮 Gaming", "🎵 Music"],
