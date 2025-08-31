@@ -112,7 +112,7 @@ useEffect(() => {
   <img
     src={userProfile?.photos?.[0]?.base64 || "/default-profile.png"}
     alt={userProfile.name || "Profile"}
-    className="w-28 h-28 rounded-xl border-4 border-pink-500 object-cover"
+    className="w-28 h-28 rounded-xl  object-cover"
   />
 </div>
 
