@@ -108,14 +108,14 @@ useEffect(() => {
         </button>
 
         {/* Profile Image */}
-        <div className="flex justify-center mb-4">
-          <img
-            src={userProfile?.photos?.[0]?.base64 || "/default-profile.png"}
-            alt={userProfile.name || "Profile"}
-            className="w-28 h-28 r
-            ounded-full border-4 border-pink-500 object-cover"
-          />
-        </div>
+       <div className="flex justify-center mb-4">
+  <img
+    src={userProfile?.photos?.[0]?.base64 || "/default-profile.png"}
+    alt={userProfile.name || "Profile"}
+    className="w-28 h-28 rounded-xl border-4 border-pink-500 object-cover"
+  />
+</div>
+
 
         {/* Name + Age */}
         <h1 className="text-center text-2xl font-bold text-white">
