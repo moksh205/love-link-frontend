@@ -7,43 +7,44 @@ import { motion, AnimatePresence } from "framer-motion";
 import PixelCard from "../components/PixelCard";
 import { useNavigate } from "react-router-dom";
 import axiosInstance, { fetchProfile } from "../utils/axios";
-import ProfileModal from "../components/ProfileModal"; // ✅ use ProfileModal
+import ProfileModal from "../components/ProfileModal";
 
 const tabs = ["Random Match", "Matches Received", "Matches Sent", "Match History"];
 
 export default function Random() {
-  const [showGenderPopup, setShowGenderPopup] = useState(false);
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState(0);
   const [matchData, setMatchData] = useState({ received: [], sent: [], history: [] });
   const [currentUser, setCurrentUser] = useState(null);
   const [message, setMessage] = useState("");
-  const [selectedProfile, setSelectedProfile] = useState(null); // ✅ replaced showProfile
+  const [selectedProfile, setSelectedProfile] = useState(null); // ✅ fixed
   const [loading, setLoading] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [newRandomMatch, setNewRandomMatch] = useState(null);
+  const [showGenderPopup, setShowGenderPopup] = useState(false);
   const [width, height] = useWindowSize();
 
-  // ✅ check gender
+  // fetch user profile
   useEffect(() => {
     const loadProfile = async () => {
       try {
         const data = await fetchProfile();
         setCurrentUser(data);
-        if (!data.gender || typeof data.gender !== "string" || !data.gender.trim()) {
+        if (!data.gender || !data.gender.trim()) {
           setShowGenderPopup(true);
-          setLoading(false);
         } else {
           setShowGenderPopup(false);
         }
       } catch {
+        setShowGenderPopup(true);
+      } finally {
         setLoading(false);
       }
     };
     loadProfile();
   }, []);
 
-  // ✅ load matches
+  // fetch matches
   useEffect(() => {
     const fetchMatchData = async () => {
       try {
@@ -63,14 +64,14 @@ export default function Random() {
           images: p.photos?.map((photo) => photo.base64 || photo.url) || [],
         });
 
-        const newData = {
+        const updated = {
           received: receivedRes.data.content.map(transformProfile),
           sent: sentRes.data.content.map(transformProfile),
           history: historyRes.data.content.map(transformProfile),
         };
 
-        setMatchData(newData);
-        localStorage.setItem("matchData", JSON.stringify(newData));
+        setMatchData(updated);
+        localStorage.setItem("matchData", JSON.stringify(updated));
       } catch {
         setMessage("⚠️ Failed to load matches. Please try again.");
       } finally {
@@ -84,7 +85,7 @@ export default function Random() {
     fetchMatchData();
   }, []);
 
-  // ✅ random match
+  // make random match
   const makeMatch = async () => {
     setLoading(true);
     setMessage("");
@@ -98,10 +99,14 @@ export default function Random() {
         ...matchData,
         sent: [...matchData.sent, { ...match, confirmed: false }],
       };
+
       setMatchData(updated);
       localStorage.setItem("matchData", JSON.stringify(updated));
 
-      setNewRandomMatch(match);
+      setNewRandomMatch({
+        ...match,
+        images: match.photos?.map((p) => p.base64 || p.url) || [],
+      });
       setMessage(`💘 You sent a match to ${match.name}`);
     } catch (err) {
       if (err.response?.status === 404) {
@@ -117,7 +122,7 @@ export default function Random() {
     }
   };
 
-  // ✅ confirm match
+  // confirm/reject
   const confirmMatch = async (id) => {
     try {
       await axiosInstance.post(`/actions/match/${id}/approve`);
@@ -128,14 +133,9 @@ export default function Random() {
         received: matchData.received.filter((p) => p.id !== id),
         history: [...matchData.history, { ...profile, confirmed: true }],
       };
+
       setMatchData(updated);
       localStorage.setItem("matchData", JSON.stringify(updated));
-
-      const allowedChats = JSON.parse(localStorage.getItem("allowedChats") || "[]");
-      if (!allowedChats.includes(id)) {
-        allowedChats.push(id);
-        localStorage.setItem("allowedChats", JSON.stringify(allowedChats));
-      }
 
       setMessage("✅ Match confirmed! Start chatting now.");
       setShowConfetti(true);
@@ -145,7 +145,6 @@ export default function Random() {
     }
   };
 
-  // ✅ reject match
   const rejectMatch = async (id) => {
     try {
       await axiosInstance.post(`/actions/match/${id}/reject`);
@@ -168,14 +167,15 @@ export default function Random() {
     return [];
   };
 
-  // ✅ gender popup
   if (showGenderPopup) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-4">
         <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-8 text-center">
           <h2 className="text-3xl font-bold mb-4 text-gray-900">Gender Not Set</h2>
           <p className="text-gray-700 mb-6">
-            Please set your gender in the <span className="font-semibold text-blue-600">Profile</span> tab before using Random Match.
+            Please set your gender in the{" "}
+            <span className="font-semibold text-blue-600">Profile</span> tab before
+            using Random Match.
           </p>
           <button
             onClick={() => navigate("/profile")}
@@ -189,17 +189,13 @@ export default function Random() {
   }
 
   return (
-    <div className="relative min-h-screen px-4 pt-20 pb-32 bg-transparent backdrop-blur-md text-white overflow-hidden">
-      {/* background glow */}
-      <div className="absolute w-72 h-72 bg-pink-300 opacity-20 rounded-full blur-3xl top-0 left-0 animate-pulse" />
-      <div className="absolute w-72 h-72 bg-purple-300 opacity-20 rounded-full blur-3xl bottom-0 right-0 animate-pulse" />
-
+    <div className="relative min-h-screen px-4 pt-20 pb-32 text-white overflow-hidden">
       {showConfetti && <Confetti width={width} height={height} />}
 
-      <h1 className="text-3xl font-bold text-center mb-6 z-10 relative">🎲 Random Match</h1>
+      <h1 className="text-3xl font-bold text-center mb-6">🎲 Random Match</h1>
 
       {/* Tabs */}
-      <div className="flex justify-between gap-2 px-4 mb-6 z-10 relative">
+      <div className="flex justify-between gap-2 px-4 mb-6">
         {tabs.map((tab, i) => (
           <button
             key={i}
@@ -208,26 +204,28 @@ export default function Random() {
               setMessage("");
               setNewRandomMatch(null);
             }}
-            className={`flex-1 h-16 rounded-xl text-[13px] sm:text-sm font-semibold px-2 py-2 text-center border ${
+            className={`flex-1 h-16 rounded-xl text-sm font-semibold px-2 py-2 transition-all duration-200 border ${
               activeTab === i
                 ? "bg-pink-500 text-white border-pink-500 shadow-lg"
                 : "bg-white/10 text-white/70 border-white/10 hover:bg-white/20"
             }`}
           >
-            {tab === "Matches Received" ? `${tab} (${matchData.received.length})` : tab}
+            {tab === "Matches Received"
+              ? `${tab} (${matchData.received.length})`
+              : tab}
           </button>
         ))}
       </div>
 
-      {/* Random Match Button */}
+      {/* Random Match button */}
       {activeTab === 0 && (
-        <div className="text-center mb-6 z-10 relative">
+        <div className="text-center mb-6">
           <motion.button
             whileTap={{ scale: 0.92 }}
             whileHover={{ scale: 1.03 }}
             onClick={makeMatch}
             disabled={loading}
-            className="bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-600 hover:to-pink-600 text-white font-semibold py-2 px-6 rounded-full shadow-lg transition-all duration-200 disabled:opacity-50"
+            className="bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white font-semibold py-2 px-6 rounded-full shadow-lg disabled:opacity-50"
           >
             {loading ? "Matching..." : "Make a Random Match"}
           </motion.button>
@@ -235,7 +233,7 @@ export default function Random() {
         </div>
       )}
 
-      {/* Animated Card Reveal */}
+      {/* Animated card for new match */}
       <AnimatePresence>
         {newRandomMatch && (
           <motion.div
@@ -243,13 +241,13 @@ export default function Random() {
             initial={{ opacity: 0, y: 80, scale: 0.8 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 80, scale: 0.8 }}
-            transition={{ duration: 0.5, type: "spring", stiffness: 120, damping: 20 }}
+            transition={{ duration: 0.5 }}
             className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm p-4"
           >
             <PixelCard variant="gold" autoReveal className="w-full max-w-xs relative">
-              <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center text-white z-20">
+              <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center text-white">
                 <img
-                  src={newRandomMatch.photos?.[0]?.base64 || newRandomMatch.photos?.[0]?.url || ""}
+                  src={newRandomMatch.images?.[0] || ""}
                   alt={newRandomMatch.name}
                   className="w-24 h-24 rounded-full border-4 border-white object-cover mb-4"
                 />
@@ -263,7 +261,7 @@ export default function Random() {
               </div>
               <button
                 onClick={() => setNewRandomMatch(null)}
-                className="absolute top-2 right-2 z-30 text-white bg-black/40 hover:bg-black/60 p-1 rounded-full"
+                className="absolute top-2 right-2 text-white bg-black/40 hover:bg-black/60 p-1 rounded-full"
               >
                 ✖
               </button>
@@ -272,12 +270,12 @@ export default function Random() {
         )}
       </AnimatePresence>
 
-      {/* Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto z-10 relative">
+      {/* Match list cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
         {getData().map((user) => (
           <div
             key={user.id}
-            className="bg-white/10 backdrop-blur-xl rounded-2xl p-4 flex items-center gap-4 border border-white/20 shadow-xl relative cursor-pointer hover:scale-[1.02] transition"
+            className="bg-white/10 backdrop-blur-xl rounded-2xl p-4 flex items-center gap-4 border border-white/20 shadow-xl cursor-pointer hover:scale-[1.02] transition"
             onClick={() => {
               if (activeTab === 3 && user.confirmed) {
                 navigate(`/chat?user=${user.id}`);
@@ -292,7 +290,7 @@ export default function Random() {
               className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-white/30"
             />
             <div className="flex-1">
-              <h2 className="text-lg font-bold text-white">{user.name}, {user.age}</h2>
+              <h2 className="text-lg font-bold">{user.name}, {user.age}</h2>
               <p className="text-xs text-white/70 mt-1">{user.bio}</p>
 
               {activeTab === 1 && (
@@ -301,7 +299,7 @@ export default function Random() {
                     whileTap={{ scale: 0.9 }}
                     whileHover={{ scale: 1.03 }}
                     onClick={() => confirmMatch(user.id)}
-                    className="bg-white/20 border border-green-400 text-white px-3 py-1 text-xs rounded-full flex items-center gap-1 hover:bg-green-500/60 transition"
+                    className="bg-white/20 border border-green-400 text-white px-3 py-1 text-xs rounded-full flex items-center gap-1 hover:bg-green-500/60"
                   >
                     <FaHeart /> Match
                   </motion.button>
@@ -309,7 +307,7 @@ export default function Random() {
                     whileTap={{ scale: 0.9 }}
                     whileHover={{ scale: 1.03 }}
                     onClick={() => rejectMatch(user.id)}
-                    className="bg-white/20 border border-red-400 text-white px-3 py-1 text-xs rounded-full flex items-center gap-1 hover:bg-red-500/60 transition"
+                    className="bg-white/20 border border-red-400 text-white px-3 py-1 text-xs rounded-full flex items-center gap-1 hover:bg-red-500/60"
                   >
                     <FaTimes /> Nope
                   </motion.button>
@@ -319,7 +317,7 @@ export default function Random() {
               {activeTab === 3 && user.confirmed && (
                 <p
                   onClick={() => navigate(`/chat?user=${user.id}`)}
-                  className="text-green-400 text-xs mt-2 flex items-center gap-1 cursor-pointer"
+                  className="text-green-400 text-xs mt-2 flex items-center gap-1"
                 >
                   <FaUserCheck /> Chat with {user.name}
                 </p>
@@ -329,7 +327,7 @@ export default function Random() {
         ))}
       </div>
 
-      {/* ✅ ProfileModal */}
+      {/* Profile Modal */}
       {selectedProfile && (
         <ProfileModal
           profile={selectedProfile}
