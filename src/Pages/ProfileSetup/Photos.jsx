@@ -24,6 +24,7 @@
 //     setImages((prev) => prev.filter((_, i) => i !== index));
 //   };
 
+
 //   const collectProfileData = () => {
 //   const lifestyle = JSON.parse(localStorage.getItem("profile_lifestyle") || "{}");
 //   const interests = JSON.parse(localStorage.getItem("profile_interests") || "[]");
