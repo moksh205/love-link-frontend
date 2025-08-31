@@ -47,8 +47,6 @@ export default function Chat({ myUserId }) {
   const [showMatchList, setShowMatchList] = useState(!userId);
   const [previewProfile, setPreviewProfile] = useState(null);
   const [ready, setReady] = useState(false);
-  const [page, setPage] = useState(0);
-  const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
 
   const chatRef = useRef(null);
@@ -103,6 +101,7 @@ export default function Chat({ myUserId }) {
 
           setMessages((prev) => sortByTime([...prev, incoming]));
 
+          // only scroll if user is near bottom
           if (isNearBottom(chatRef.current)) {
             smoothScrollTo(
               chatRef.current,
@@ -194,7 +193,7 @@ export default function Chat({ myUserId }) {
   if (showMatchList) {
     return (
       <div className="relative min-h-screen px-4 pt-20 pb-32 bg-transparent backdrop-blur-md text-white overflow-hidden">
-        {/* ... matches list same as before ... */}
+        {/* matches list … */}
       </div>
     );
   }
@@ -231,7 +230,7 @@ export default function Chat({ myUserId }) {
       {/* Chat list */}
       <div
         ref={chatRef}
-        className="flex-1 overflow-y-auto bg-white/10 backdrop-blur-lg rounded-2xl p-4 mb-2 scroll-smooth"
+        className="flex-1 overflow-y-scroll bg-white/10 backdrop-blur-lg rounded-2xl p-4 mb-2 scroll-smooth"
         style={{
           WebkitOverflowScrolling: "touch",
           overscrollBehavior: "contain",
@@ -283,8 +282,8 @@ export default function Chat({ myUserId }) {
         )}
       </div>
 
-      {/* Input row with more spacing */}
-      <div className="flex items-center gap-3 mt-3 w-full px-1">
+      {/* Input row with extra bottom padding */}
+      <div className="flex items-center gap-3 mt-3 w-full px-1 pb-4">
         <input
           type="text"
           placeholder="Type a message..."
@@ -302,13 +301,13 @@ export default function Chat({ myUserId }) {
         </button>
       </div>
 
-     {/* Preview modal */}
+      {/* Preview modal */}
       {previewProfile && (
         <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center">
           <div className="bg-white rounded-xl p-6 max-w-md w-full relative">
             <button
               onClick={() => setPreviewProfile(null)}
-              className="absolute top-2 right-2 text-black"
+              className="absolute top-2 right-2 text-black hover:text-pink-600 transition"
             >
               ✖
             </button>
