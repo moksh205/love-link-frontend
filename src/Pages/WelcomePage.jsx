@@ -4,50 +4,50 @@ import Iridescence from "../components/Iridescence";
 
 const hearts = Array.from({ length: 15 });
 
-const phrases = [
-  "{moksh} builds what you see, {daksh} builds what you don't.",
-  "Pixels by {moksh}, data by {daksh}.",
-  "Frontend wizardry by {moksh}, backend magic by {daksh}.",
-];
+// const phrases = [
+//   "{moksh} builds what you see, {daksh} builds what you don't.",
+//   "Pixels by {moksh}, data by {daksh}.",
+//   "Frontend wizardry by {moksh}, backend magic by {daksh}.",
+// ];
 
-export default function WelcomePage() {
-  // Pick a random phrase once per component mount
-  const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+// export default function WelcomePage() {
+//   // Pick a random phrase once per component mount
+//   const phrase = phrases[Math.floor(Math.random() * phrases.length)];
 
-  // Replace placeholders with anchor tags with styles
-  const renderPhrase = () => {
-    const parts = phrase.split(/(\{moksh\}|\{daksh\})/);
+//   // Replace placeholders with anchor tags with styles
+//   const renderPhrase = () => {
+//     const parts = phrase.split(/(\{moksh\}|\{daksh\})/);
 
-    return parts.map((part, i) => {
-      if (part === "{moksh}")
-        return (
-          <a
-            key="moksh"
-            href="https://github.com/moksh205"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-bold text-pink-400 hover:text-pink-300 no-underline cursor-pointer"
-            style={{ textDecoration: "none" }}
-          >
-            Moksh
-          </a>
-        );
-      if (part === "{daksh}")
-        return (
-          <a
-            key="daksh"
-            href="https://github.com/DakshArora342"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-bold text-purple-400 hover:text-purple-300 no-underline cursor-pointer"
-            style={{ textDecoration: "none" }}
-          >
-            Daksh
-          </a>
-        );
-      return <span key={i}>{part}</span>;
-    });
-  };
+//     return parts.map((part, i) => {
+//       if (part === "{moksh}")
+//         return (
+//           <a
+//             key="moksh"
+//             href="https://github.com/moksh205"
+//             target="_blank"
+//             rel="noopener noreferrer"
+//             className="font-bold text-pink-400 hover:text-pink-300 no-underline cursor-pointer"
+//             style={{ textDecoration: "none" }}
+//           >
+//             Moksh
+//           </a>
+//         );
+//       if (part === "{daksh}")
+//         return (
+//           <a
+//             key="daksh"
+//             href="https://github.com/DakshArora342"
+//             target="_blank"
+//             rel="noopener noreferrer"
+//             className="font-bold text-purple-400 hover:text-purple-300 no-underline cursor-pointer"
+//             style={{ textDecoration: "none" }}
+//           >
+//             Daksh
+//           </a>
+//         );
+//       return <span key={i}>{part}</span>;
+//     });
+//   };
 
   return (
     <div className="relative overflow-hidden min-h-screen flex flex-col items-center justify-center px-4 sm:px-8 text-center">
@@ -114,9 +114,9 @@ export default function WelcomePage() {
       </motion.div>
 
       {/* 👥 Footer Credits fixed at bottom */}
-      <div className="fixed bottom-4 left-0 right-0 text-center text-sm text-white/70 z-20 select-none">
+{/*       <div className="fixed bottom-4 left-0 right-0 text-center text-sm text-white/70 z-20 select-none">
         {renderPhrase()}
-      </div>
+      </div> */}
     </div>
   );
 }
