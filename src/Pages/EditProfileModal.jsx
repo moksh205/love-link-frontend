@@ -18,6 +18,7 @@ const lifestyleOptions = {
   partyStyle: ["🎉 Party animal", "🛋️ Chill at home", "🎭 Depends on mood", "🙃 Rarely go out"]
 };
 
+
 const communicationStyles = { label: "Communication Style", key: "communicationStyle", options: ["📱 Big time texter", "📞 Phone caller", "🎥 Video chatter", "😅 Bad texter", "🧍 Better in person"] };
 const loveLanguages = { label: "Love Language", key: "loveLanguage", options: ["🎁 Presents", "🫂 Touch", "💬 Compliments", "🕰️ Time together", "💡 Thoughtful gestures"] };
 const intellectualTurnOns = { label: "Intellectual Turn-On", key: "intellectualTurnOn", options: ["🧠 Deep conversations", "⚡ Quick wit", "🎨 Creative thinker", "🔍 Curiosity", "🚀 Ambition"] };
