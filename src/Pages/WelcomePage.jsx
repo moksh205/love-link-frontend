@@ -4,51 +4,7 @@ import Iridescence from "../components/Iridescence";
 
 const hearts = Array.from({ length: 15 });
 
-// const phrases = [
-//   "{moksh} builds what you see, {daksh} builds what you don't.",
-//   "Pixels by {moksh}, data by {daksh}.",
-//   "Frontend wizardry by {moksh}, backend magic by {daksh}.",
-// ];
-
-// export default function WelcomePage() {
-//   // Pick a random phrase once per component mount
-//   const phrase = phrases[Math.floor(Math.random() * phrases.length)];
-
-//   // Replace placeholders with anchor tags with styles
-//   const renderPhrase = () => {
-//     const parts = phrase.split(/(\{moksh\}|\{daksh\})/);
-
-//     return parts.map((part, i) => {
-//       if (part === "{moksh}")
-//         return (
-//           <a
-//             key="moksh"
-//             href="https://github.com/moksh205"
-//             target="_blank"
-//             rel="noopener noreferrer"
-//             className="font-bold text-pink-400 hover:text-pink-300 no-underline cursor-pointer"
-//             style={{ textDecoration: "none" }}
-//           >
-//             Moksh
-//           </a>
-//         );
-//       if (part === "{daksh}")
-//         return (
-//           <a
-//             key="daksh"
-//             href="https://github.com/DakshArora342"
-//             target="_blank"
-//             rel="noopener noreferrer"
-//             className="font-bold text-purple-400 hover:text-purple-300 no-underline cursor-pointer"
-//             style={{ textDecoration: "none" }}
-//           >
-//             Daksh
-//           </a>
-//         );
-//       return <span key={i}>{part}</span>;
-//     });
-//   };
-
+export default function WelcomePage() {
   return (
     <div className="relative overflow-hidden min-h-screen flex flex-col items-center justify-center px-4 sm:px-8 text-center">
       {/* 🌈 Iridescent Background */}
@@ -57,25 +13,32 @@ const hearts = Array.from({ length: 15 });
       </div>
 
       {/* 💖 Floating Hearts */}
-      {hearts.map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute text-pink-400 text-2xl select-none pointer-events-none z-0"
-          style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-          }}
-          initial={{ opacity: 0, y: 0 }}
-          animate={{ opacity: [0, 1, 0], y: -100 }}
-          transition={{
-            duration: 5 + Math.random() * 3,
-            repeat: Infinity,
-            delay: Math.random() * 4,
-          }}
-        >
-          💖
-        </motion.div>
-      ))}
+      {hearts.map((_, i) => {
+        // compute random-ish values (deterministic per render)
+        const left = `${(i * 13) % 100}%`;
+        const top = `${(i * 7 + (i % 3) * 5) % 100}%`;
+        const delay = (i * 0.4) % 5;
+        const duration = 5 + (i % 4) * 0.8;
+
+        return (
+          <motion.div
+            key={`heart-${i}`}
+            className="absolute text-pink-400 text-2xl select-none pointer-events-none z-0"
+            style={{ left, top }}
+            initial={{ opacity: 0, y: 0 }}
+            animate={{ opacity: [0, 1, 0], y: -80 }}
+            transition={{
+              duration,
+              repeat: Infinity,
+              delay,
+              ease: "easeInOut",
+            }}
+            aria-hidden
+          >
+            💖
+          </motion.div>
+        );
+      })}
 
       {/* 💬 Glassmorphic Content Card */}
       <motion.div
@@ -102,7 +65,7 @@ const hearts = Array.from({ length: 15 });
           A private dating platform for JIIT students. Discover new connections, chat freely, and find your match! 💌
         </motion.p>
 
-        <Link to="/features">
+        <Link to="/features" aria-label="Get started with Love-Link">
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -112,11 +75,6 @@ const hearts = Array.from({ length: 15 });
           </motion.button>
         </Link>
       </motion.div>
-
-      {/* 👥 Footer Credits fixed at bottom */}
-{/*       <div className="fixed bottom-4 left-0 right-0 text-center text-sm text-white/70 z-20 select-none">
-        {renderPhrase()}
-      </div> */}
     </div>
   );
 }
