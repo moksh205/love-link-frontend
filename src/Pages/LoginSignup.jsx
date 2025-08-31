@@ -587,10 +587,10 @@ export default function LoginSignup() {
     }
 
     // ✅ Only allow JIIT email (commented)
-    // if (!email.endsWith("@mail.jiit.ac.in")) {
-    //   toast.error("Only JIIT email allowed", { toastId: "auth-toast" });
-    //   return;
-    // }
+    if (!email.endsWith("@mail.jiit.ac.in")) {
+      toast.error("Only JIIT email allowed", { toastId: "auth-toast" });
+      return;
+    }
 
     try {
       if (forgotMode) {
@@ -807,7 +807,7 @@ export default function LoginSignup() {
             name="email"
             value={form.email}
             onChange={handleChange}
-            placeholder="Email"
+            placeholder="Collage Email"
             className="w-full p-3 rounded-xl bg-white text-black placeholder-black outline-none focus:ring-2 focus:ring-pink-500"
           />
 
