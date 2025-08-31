@@ -207,6 +207,7 @@ const handleDelete = async (index) => {
       ))}
     </div>
   );
+  
 
   const renderLifestyleChips = key =>
     renderChips(lifestyleOptions[key], lifestyle[key], val =>
