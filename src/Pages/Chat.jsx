@@ -310,22 +310,26 @@ export default function Chat({ myUserId }) {
         </button>
       </div>
 
-    {previewProfile && (
+  {previewProfile && (
   <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center">
     <div className="bg-white rounded-2xl p-6 max-w-md w-full relative shadow-2xl">
       
+      {/* Close Button (floating, styled) */}
       <button
         onClick={() => setPreviewProfile(null)}
         className="absolute top-3 right-3 z-10 text-gray-700 hover:text-white bg-black/50 hover:bg-black/70 rounded-full w-8 h-8 flex items-center justify-center shadow-md transition"
       >
         ✕
       </button>
+
+      {/* Profile Image */}
       <img
         src={previewProfile.images?.[0] || "/default-profile.png"}
         alt={previewProfile.name}
         className="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-pink-400 object-cover"
       />
 
+      {/* Profile Info */}
       <h2 className="text-xl font-bold text-center text-pink-600">
         {previewProfile.name}, {previewProfile.age}
       </h2>
@@ -335,6 +339,7 @@ export default function Chat({ myUserId }) {
     </div>
   </div>
 )}
+
 
     </div>
   );
