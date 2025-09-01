@@ -807,7 +807,7 @@ export default function LoginSignup() {
             name="email"
             value={form.email}
             onChange={handleChange}
-            placeholder="Collage Email"
+            placeholder="College Email"
             className="w-full p-3 rounded-xl bg-white text-black placeholder-black outline-none focus:ring-2 focus:ring-pink-500"
           />
 
