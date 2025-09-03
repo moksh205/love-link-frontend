@@ -54,7 +54,8 @@ export default function Likes() {
   try {
     const endpoint = tabs.find((tab) => tab.key === tabKey)?.endpoint;
     const res = await axiosInstance.get(endpoint, {
-      params: { page, size: 10 },
+      // params: { page, size: 10 },
+      params: { page, size: tabKey === "super" ? 5 : 10 },
     });
     const { content, totalPages, number } = res.data;
 
@@ -163,7 +164,7 @@ useEffect(() => {
 
       {loading && <p className="text-center mt-4 text-white/70"><Loading></Loading></p>}
 
-      {!loading && data[currentTab.key].page + 1 < data[currentTab.key].totalPages && (
+{/*       {!loading && data[currentTab.key].page + 1 < data[currentTab.key].totalPages && (
         <div className="flex justify-center mt-6">
           <button
             className="px-6 py-2 rounded-full bg-pink-500 hover:bg-pink-600 text-white font-semibold transition"
@@ -172,7 +173,21 @@ useEffect(() => {
             Load More
           </button>
         </div>
-      )}
+      )} */}
+
+      {currentTab.key !== "super" &&
+  !loading &&
+  data[currentTab.key].page + 1 < data[currentTab.key].totalPages && (
+    <div className="flex justify-center mt-6">
+      <button
+        className="px-6 py-2 rounded-full bg-pink-500 hover:bg-pink-600 text-white font-semibold transition"
+        onClick={loadMore}
+      >
+        Load More
+      </button>
+    </div>
+)}
+
 
       {/* Profile Modal (optional) */}
       {selectedProfile && (
