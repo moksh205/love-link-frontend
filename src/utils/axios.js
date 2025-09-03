@@ -28,6 +28,7 @@ const axiosInstance = axios.create({
 //   (error) => Promise.reject(error)
 // );
 
+
 // axiosInstance.interceptors.request.use(
 //   async (config) => {
 //     if (['post', 'put', 'patch', 'delete'].includes(config.method?.toLowerCase())) {
