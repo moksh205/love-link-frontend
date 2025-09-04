@@ -204,36 +204,36 @@ axiosInstance.interceptors.response.use(
       !originalRequest.url.includes("/verify-otp") &&
       !originalRequest.url.includes("/users/refresh");
 
-    if (
-  status === 403 &&
-  typeof error.response?.data === "string" &&
-  error.response.data.includes("User is banned")
-) {
-  clearAuth();
-  window.location.href = "/banned";
-  return;
-}
+//     if (
+//   status === 403 &&
+//   typeof error.response?.data === "string" &&
+//   error.response.data.includes("User is banned")
+// ) {
+//   clearAuth();
+//   window.location.href = "/banned";
+//   return;
+// }
 
-if (
-  status === 401 &&
-  typeof error.response?.data === "string" &&
-  ["Token invalid or expired", "Invalid refresh token", "No refresh token", "Missing token ID"]
-    .some(msg => error.response.data.includes(msg))
-) {
-  clearAuth();
-  window.location.href = "/auth";
-  return;
-}
+// if (
+//   status === 401 &&
+//   typeof error.response?.data === "string" &&
+//   ["Token invalid or expired", "Invalid refresh token", "No refresh token", "Missing token ID"]
+//     .some(msg => error.response.data.includes(msg))
+// ) {
+//   clearAuth();
+//   window.location.href = "/auth";
+//   return;
+// }
 
-    if (
-  error.response?.status === 401 &&
-  typeof error.response?.data === "string" &&
-  error.response.data.includes("Token invalid or expired")
-) {
-  clearAuth();
-  window.location.href = "/auth";
-  return;
-}
+//     if (
+//   error.response?.status === 401 &&
+//   typeof error.response?.data === "string" &&
+//   error.response.data.includes("Token invalid or expired")
+// ) {
+//   clearAuth();
+//   window.location.href = "/auth";
+//   return;
+// }
 
 
     if (shouldRetry) {
