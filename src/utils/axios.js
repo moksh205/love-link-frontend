@@ -12,6 +12,7 @@ const axiosInstance = axios.create({
 
 
 
+
 // ADD THE REQUEST INTERCEPTOR HERE (new code)
 // axiosInstance.interceptors.request.use(
 //   async (config) => {
