@@ -1,76 +1,20 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Confetti from "react-confetti";
-import axiosInstance, { getUser } from "../utils/axios";
+import { MessageCircle, UserRound } from "lucide-react";
+import { fetchProfile } from "../utils/axios";
+import { photoSrc, PrimaryButton } from "./ui";
+import GradientText from "./bits/GradientText";
 
 export default function MatchPopup({ visible, user, onClose }) {
+  const navigate = useNavigate();
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
-
-
-  const currentUser = getUser(); // User object stored in localStorage
-  const userId = currentUser; // Make sure user object has id field
-  const [userProfile, setUserProfile] = useState(null);
-
-  // useEffect(() => {
-  //   if (!userId) return;
-
-  //   const fetchProfile = async () => {
-  //     try {
-  //       const response = await axiosInstance.get(`/user-profiles/${userId}`, {
-  //         // headers: {
-  //         //   Authorization: `Bearer ${getAccessToken()}`,
-  //         // },
-  //       });
-  //       // If your backend stores interests as JSON string, parse here:
-  //       let profileData = response.data;
-
-  //       // Optional: Parse interests if needed
-  //       if (typeof profileData.interests === "string") {
-  //         try {
-  //           profileData.interests = JSON.parse(profileData.interests);
-  //         } catch {
-  //           profileData.interests = [];
-  //         }
-  //       }
-
-  //       setUserProfile(profileData);
-  //     } catch (error) {
-  //       console.error("Failed to fetch profile:", error);
-  //     }
-  //   };
-
-  //   fetchProfile();
-  // }, [userId]);
-
-
-  const fetchProfile = async () => {
-  if (!userId) return;
-
-  try {
-    const response = await axiosInstance.get(`/user-profiles/${userId}`);
-    let profileData = response.data;
-
-    if (typeof profileData.interests === "string") {
-      try {
-        profileData.interests = JSON.parse(profileData.interests);
-      } catch {
-        profileData.interests = [];
-      }
-    }
-
-    setUserProfile(profileData);
-    // console.log(profileData);
-  } catch (error) {
-    // console.error("Failed to fetch profile:", error);
-  }
-};
-
-
+  const [me, setMe] = useState(null);
 
   useEffect(() => {
-    fetchProfile();
-    const updateSize = () =>
-      setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+    fetchProfile().then((p) => p && setMe(p)).catch(() => {});
+    const updateSize = () => setWindowSize({ width: window.innerWidth, height: window.innerHeight });
     updateSize();
     window.addEventListener("resize", updateSize);
     return () => window.removeEventListener("resize", updateSize);
@@ -78,67 +22,74 @@ export default function MatchPopup({ visible, user, onClose }) {
 
   useEffect(() => {
     if (visible) {
-      const timer = setTimeout(onClose, 5000); // auto-close after 5s
+      const timer = setTimeout(onClose, 6000); // auto-close
       return () => clearTimeout(timer);
     }
   }, [visible, onClose]);
+
+  const myPhoto = photoSrc(me?.photos?.[0]);
+  const theirPhoto = photoSrc(user?.images?.[0]);
+
+  const Photo = ({ src, alt, tilt }) =>
+    src ? (
+      <img
+        src={src}
+        alt={alt}
+        className={`h-32 w-24 rounded-2xl object-cover shadow-xl ring-4 ring-surface ${tilt}`}
+      />
+    ) : (
+      <div className={`flex h-32 w-24 items-center justify-center rounded-2xl bg-surface-2 ring-4 ring-surface ${tilt}`}>
+        <UserRound className="h-8 w-8 text-white/30" aria-hidden />
+      </div>
+    );
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          onClick={onClose}
         >
-          {/* Confetti */}
-          <Confetti width={windowSize.width} height={windowSize.height} />
+          <Confetti width={windowSize.width} height={windowSize.height} recycle={false} numberOfPieces={250} />
 
           <motion.div
-            className="bg-black/20 backdrop-blur-md rounded-3xl p-6 flex flex-col items-center gap-4 shadow-2xl border border-white/20"
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            exit={{ scale: 0 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            role="dialog"
+            aria-label="It's a match"
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-sm overflow-hidden rounded-[32px] border border-line bg-surface p-7 text-center font-app"
+            initial={{ scale: 0.8, y: 30 }}
+            animate={{ scale: 1, y: 0 }}
+            exit={{ scale: 0.9, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 22 }}
           >
-            <h2 className="text-3xl font-bold text-pink-500 drop-shadow-lg">
-              💖 It's a Match!
+            <div aria-hidden className="absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-pink-500/30 blur-3xl" />
+            <h2 className="relative font-display text-[44px] italic leading-tight">
+              <GradientText>It&apos;s a match!</GradientText>
             </h2>
-            <p className="text-white text-center">
-              You and {user?.name} liked each other!
-            </p>
-            <div className="flex gap-4 mt-2">
-              <img
-                src={
-                  userProfile?.photos?.[0]?.base64 ||
-                  userProfile?.photos?.[0]?.url ||
-                  userProfile?.photos?.[0]
-                }
-                alt="You"
-                className="w-24 h-24 rounded-full object-cover border-2 border-pink-500 shadow-lg"
-              />
-              <img
-                src={
-                  user?.images?.[0]?.base64 ||
-                  user?.images?.[0]?.url ||
-                  user?.images?.[0]
-                }
-                alt={user?.name}
-                className="w-24 h-24 rounded-full object-cover border-2 border-pink-500 shadow-lg"
-              />
-              {/* <img
-                src={user?.myImage}
-                alt="You"
-                className="w-24 h-24 rounded-full object-cover border-2 border-pink-500 shadow-lg"
-              /> */}
+            <p className="relative mt-2 text-sm text-white/60">You and {user?.name} liked each other.</p>
+
+            <div className="relative mt-6 flex justify-center">
+              <Photo src={myPhoto} alt="You" tilt="-rotate-6 translate-x-2" />
+              <Photo src={theirPhoto} alt={user?.name} tilt="rotate-6 -translate-x-2" />
             </div>
 
+            <PrimaryButton
+              className="relative mt-7 w-full"
+              onClick={() => {
+                onClose();
+                navigate(`/chat?user=${user?.id}`);
+              }}
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden /> Send a message
+            </PrimaryButton>
             <button
               onClick={onClose}
-              className="mt-4 px-6 py-2 bg-pink-500 text-white rounded-full shadow-lg hover:bg-pink-600 transition"
+              className="focus-ring relative mt-3 w-full rounded-full py-2.5 text-sm font-medium text-white/60 hover:text-white cursor-pointer"
             >
-              Close
+              Keep swiping
             </button>
           </motion.div>
         </motion.div>

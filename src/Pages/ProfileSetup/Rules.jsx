@@ -1,170 +1,48 @@
-// import { motion } from "framer-motion";
-// import Lottie from "lottie-react";
-// import loveRulesAnimation from "../../animations/warning.json";
-// import { FiArrowLeft } from "react-icons/fi";
-// 
-// import { ToastContainer, toast, Bounce } from "react-toastify";
-// import "react-toastify/dist/ReactToastify.css";
-
-// export default function Rules({ next, back }) {
-//   const handleAgree = () => {
-//     localStorage.setItem("profile_rules_agreed", "true");
-//     //toast.success("Thanks for agreeing to the rules!");
-//     setTimeout(() => next(), 1000);
-//   };
-
-//   const handleSkip = () => {
-//     localStorage.setItem("profile_rules_agreed", "false");
-//     //toast.info("You skipped the rules (you can revisit them later).");
-//     setTimeout(() => next(), 800);
-//   };
-
-//   return (
-//     <div className="relative min-h-screen w-full overflow-hidden">
-//       {/* Iridescent Background */}
-//       <div className="fixed inset-0 -z-10">
-//         <Iridescence color={[0.4, 0.1, 0.5]} speed={1} amplitude={0.1} mouseReact={false} />
-//       </div>
-
-//       <ToastContainer position="top-right" autoClose={3000} transition={Bounce} theme="light" />
-
-//       {/* 🔙 Back Button */}
-//       {back && (
-//         <button
-//           onClick={back}
-//           className="absolute top-4 left-4 text-white text-xl z-20"
-//         >
-//           <FiArrowLeft size={24} />
-//         </button>
-//       )}
-
-//       {/* Main Card */}
-//       <motion.div
-//         initial={{ scale: 0.95, opacity: 0 }}
-//         animate={{ scale: 1, opacity: 1 }}
-//         transition={{ duration: 0.6 }}
-//         className="w-full max-w-md mx-auto mt-20 sm:mt-28 bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl p-6 sm:p-8 relative z-10"
-//       >
-//         {/* Lottie */}
-//         <div className="w-48 sm:w-60 md:w-72 mx-auto mb-4">
-//           <Lottie animationData={loveRulesAnimation} loop />
-//         </div>
-
-//         {/* Heading */}
-//         <h2 className="text-2xl sm:text-3xl font-bold text-white text-center mb-4 drop-shadow-md">
-//           Community Rules 💖
-//         </h2>
-
-//         {/* Rules */}
-//         <ul className="text-sm sm:text-base text-white/90 list-disc list-inside space-y-2 text-left mb-6">
-//           <li>Be respectful to others.</li>
-//           <li>No spam or inappropriate content.</li>
-//           <li>Only use your official JIIT ID.</li>
-//           <li>Profiles violating rules will be removed.</li>
-//         </ul>
-
-//         {/* Agree Button */}
-//         <motion.button
-//           whileHover={{ scale: 1.05 }}
-//           whileTap={{ scale: 0.97 }}
-//           onClick={handleAgree}
-//           className="w-full py-3 bg-rose-600 text-white font-semibold rounded-full hover:bg-rose-700 transition"
-//         >
-//           I Agree 💘
-//         </motion.button>
-
-        
-//       </motion.div>
-//     </div>
-//   );
-// }
-
-
-
-
-
-
 import { motion } from "framer-motion";
-import Lottie from "lottie-react";
-import loveRulesAnimation from "../../animations/warning.json";
-import { FiArrowLeft } from "react-icons/fi";
+import { BadgeCheck, Ban, HeartHandshake, ShieldAlert } from "lucide-react";
+import StepLayout from "./StepLayout";
 
-import { ToastContainer, Bounce } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+const RULES = [
+  { icon: HeartHandshake, title: "Be respectful", text: "Treat everyone the way you'd want to be treated." },
+  { icon: Ban, title: "No spam or inappropriate content", text: "Keep photos and messages clean." },
+  { icon: BadgeCheck, title: "Use your official JIIT ID", text: "Only real students, no fake profiles." },
+  { icon: ShieldAlert, title: "Breaking rules = removal", text: "Profiles that violate these get banned." },
+];
 
 export default function Rules({ next, back }) {
   const handleAgree = () => {
     localStorage.setItem("profile_rules_agreed", "true");
-    setTimeout(() => next(), 1000);
-  };
-
-  const handleSkip = () => {
-    localStorage.setItem("profile_rules_agreed", "false");
-    setTimeout(() => next(), 800);
+    next();
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden px-4">
-     
-
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        transition={Bounce}
-        theme="light"
-      />
-
-      {/* 🔙 Back Button */}
-      {back && (
-        <button
-          onClick={back}
-          className="absolute top-4 left-4 text-white text-xl z-20"
-        >
-          <FiArrowLeft size={24} />
-        </button>
-      )}
-
-      {/* Main Card */}
-      <motion.div
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.6 }}
-        className="w-full max-w-md bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl p-6 sm:p-8 relative z-10"
-      >
-        {/* Lottie */}
-        <div className="w-40 sm:w-56 md:w-64 mx-auto mb-4">
-          <Lottie animationData={loveRulesAnimation} loop />
-        </div>
-
-        {/* Heading */}
-        <h2 className="text-2xl sm:text-3xl font-bold text-white text-center mb-4 drop-shadow-md">
-          Community Rules 💖
-        </h2>
-
-        {/* Rules */}
-        <ul className="text-sm sm:text-base text-white/90 list-disc list-inside space-y-2 text-left mb-6">
-          <li>Be respectful to others.</li>
-          <li>No spam or inappropriate content.</li>
-          <li>Only use your official JIIT ID.</li>
-          <li>Profiles violating rules will be removed.</li>
-        </ul>
-
-        {/* Agree Button */}
-         <motion.button
-  whileHover={{ scale: 1.05 }}
-  whileTap={{ scale: 0.97 }}
-  onClick={handleAgree}
-  className="relative w-full py-3 rounded-full font-semibold text-white overflow-hidden
-             bg-gradient-to-r from-pink-500 via-rose-500 to-purple-500
-             hover:from-pink-600 hover:via-rose-600 hover:to-purple-600 transition"
->
-  {/* Animated glowing overlay */}
-  <span className="absolute inset-0 bg-gradient-to-r from-pink-400 via-rose-400 to-purple-400
-                   opacity-30 animate-[glow_2s_linear_infinite] rounded-full"></span>
-  <span className="relative z-10">I Agree 💘</span>
-</motion.button>
-
-      </motion.div>
-    </div>
+    <StepLayout
+      back={back}
+      eyebrow="Before you start"
+      title="Community rules"
+      subtitle="Love-Link is a safe space for JIITians. Please agree to keep it that way."
+      onContinue={handleAgree}
+      continueLabel="I agree"
+    >
+      <ul className="space-y-3">
+        {RULES.map(({ icon: Icon, title, text }, i) => (
+          <motion.li
+            key={title}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.08 }}
+            className="flex gap-4 rounded-2xl border border-line bg-surface p-4"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pink-500/15">
+              <Icon className="h-5 w-5 text-pink-300" aria-hidden />
+            </span>
+            <div>
+              <p className="font-semibold">{title}</p>
+              <p className="text-sm text-white/55">{text}</p>
+            </div>
+          </motion.li>
+        ))}
+      </ul>
+    </StepLayout>
   );
 }

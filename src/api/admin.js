@@ -1,13 +1,6 @@
 // src/api/admin.js
 import axiosInstance from "../utils/axios";
 
-// Get paginated user profiles
-// export const fetchAdminUsers = async (page = 0, size = 8) => {
-//   const res = await axiosInstance.get(`/admin/users`, {
-//     params: { page, size }
-//   });
-//   return res.data;
-// };
 export const checkMaintenance = async () => {
   const res = await axiosInstance.get("/admin/public/maintenance");
   return res.data.maintenanceMode;
@@ -25,12 +18,6 @@ export const unbanUser = async (userId) => {
   return axiosInstance.post(`/admin/users/${userId}/unban`);
 };
 
-// export const fetchBannedUsers = async (page = 0, size = 8) => {
-//   const res = await axiosInstance.get(`/admin/banned`, {
-//     params: { page, size }
-//   });
-//   return res.data;
-// };
 
 export async function fetchUsersWithSearch({ query = "", gender = "all", status = "all", page = 0, size = 8 }) {
   const params = new URLSearchParams();

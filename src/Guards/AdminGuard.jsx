@@ -15,7 +15,7 @@ export default function AdminGuard() {
         if (data?.isAdmin) {
           setIsAdmin(true);
         }
-      } catch (err) {
+      } catch {
         // console.error("Error loading profile:", err);
       } finally {
         setIsLoading(false);

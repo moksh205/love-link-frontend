@@ -1,17 +1,17 @@
-
-import { FiAlertCircle } from "react-icons/fi";
+import { Ban } from "lucide-react";
+import { Screen } from "../components/ui";
 
 export default function Banned() {
-  
-
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center px-6 text-center">
-      <FiAlertCircle size={64} className="text-red-500 mb-4" />
-      <h1 className="text-3xl font-bold mb-2">Access Denied</h1>
-      <p className="text-white/70 mb-6">
-        Your account has been <span className="text-red-400">banned</span>. Please contact support for assistance.
+    <Screen className="items-center justify-center text-center">
+      <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-pink-500/15">
+        <Ban className="h-8 w-8 text-pink-400" aria-hidden />
+      </span>
+      <h1 className="mt-6 font-display text-[34px] italic leading-tight">Access denied</h1>
+      <p className="mt-2 max-w-xs text-[15px] text-white/60">
+        Your account has been <span className="font-semibold text-pink-300">banned</span> for breaking the community
+        rules. Please contact support if you think this is a mistake.
       </p>
-     
-    </div>
+    </Screen>
   );
 }

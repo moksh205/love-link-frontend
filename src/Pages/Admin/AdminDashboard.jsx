@@ -1,97 +1,32 @@
-import {
-    Routes,
-    Route,
-    Link,
-    useNavigate,
-    useLocation,
-} from "react-router-dom";
-import { useState } from "react";
-import {
-    FiUsers,
-    FiUserX,
-    FiFlag,
-    FiLogOut,
-    FiMenu,
-    FiX,
-} from "react-icons/fi";
-
+import { Routes, Route, useNavigate } from "react-router-dom";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import UsersPage from "./UsersPage";
-// import BannedPage from "./BannedPage";
-// import ReportsPage from "./ReportsPage";
 import NotFound from "../../components/NotFound";
+import { IconButton } from "../../components/ui";
 
 export default function AdminDashboard() {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const [sidebarOpen, setSidebarOpen] = useState(true); // open by default
+  const navigate = useNavigate();
 
-    const nav = [
-        { name: "Users", icon: <FiUsers />, path: "users" }
-        // { name: "Banned", icon: <FiUserX />, path: "banned" },
-        // { name: "Reports", icon: <FiFlag />, path: "reports" },
-    ];
-
-    return (
-        <div className="min-h-screen flex bg-black text-white relative">
-
-            {/* 🍔 Hamburger (Mobile) */}
-            {!sidebarOpen && (
-                <button
-                    onClick={() => setSidebarOpen(true)}
-                    className="md:hidden absolute top-4 left-4 z-30 text-white"
-                >
-                    <FiMenu size={26} />
-                </button>
-            )}
-
-            {/* 📚 Sidebar */}
-            <aside
-                className={`fixed z-20 top-0 left-0 h-full w-64 bg-white/10 backdrop-blur-md border-r border-white/20 p-6 transition-transform duration-300 transform ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
-                    }`}
-            >
-                {/* ❌ Close button (mobile + desktop) */}
-                <button
-                    onClick={() => setSidebarOpen(false)}
-                    className="absolute top-4 right-4 text-white"
-                >
-                    <FiX size={24} />
-                </button>
-
-                <h1 className="text-2xl font-bold text-pink-500 mb-6">Admin Panel</h1>
-                <nav className="space-y-4">
-                    {nav.map(({ name, icon, path }) => (
-                        <Link
-                            key={name}
-                            to={`/admin/${path}`}
-                            onClick={() => setSidebarOpen(false)}
-                            className={`flex items-center gap-3 text-lg px-3 py-2 rounded-md transition ${location.pathname.includes(path)
-                                    ? "text-pink-400 bg-white/10"
-                                    : "text-white/90 hover:text-pink-300"
-                                }`}
-                        >
-                            {icon}
-                            {name}
-                        </Link>
-                    ))}
-                    <button
-                        onClick={() => navigate("/")}
-                        className="flex items-center gap-3 text-white/70 hover:text-pink-300 text-lg mt-4"
-                    >
-                        <FiLogOut />
-                        Logout
-                    </button>
-                </nav>
-            </aside>
-
-            {/* 🧾 Main Content */}
-            <main className="flex-1 overflow-y-auto max-h-screen p-4 md:p-8">
-                <Routes>
-                    <Route path="users" element={<UsersPage />} />
-                    {/* <Route path="banned" element={<BannedPage />} /> */}
-                    {/* <Route path="reports" element={<ReportsPage />} /> */}
-                    <Route path="*" element={<NotFound />} />
-                </Routes>
-            </main>
+  return (
+    <div className="fixed inset-0 overflow-y-auto font-app text-white antialiased">
+      <header className="sticky top-0 z-20 border-b border-line bg-black/25 backdrop-blur-md">
+        <div className="mx-auto flex max-w-4xl items-center gap-3 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
+          <IconButton label="Back to app" onClick={() => navigate("/browse")}>
+            <ArrowLeft className="h-5 w-5" aria-hidden />
+          </IconButton>
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-pink-400" aria-hidden />
+            <h1 className="text-lg font-bold">Admin</h1>
+          </div>
         </div>
-    );
+      </header>
+
+      <main className="relative mx-auto max-w-4xl px-4 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <Routes>
+          <Route path="users" element={<UsersPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+    </div>
+  );
 }

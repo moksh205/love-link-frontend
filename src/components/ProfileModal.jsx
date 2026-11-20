@@ -1,171 +1,131 @@
-// import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { MoreHorizontal, X } from "lucide-react";
+import SafetySheet from "./SafetySheet";
 
-// export default function ProfileModal({ profile, onClose }) {
-//   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-//   if (!profile) return null;
-
-//   const images = profile.images && profile.images.length > 0
-//     ? profile.images
-//     : ["/default-profile.png"]; // fallback image
-
-//   const handleImageClick = (e) => {
-//     const bounds = e.currentTarget.getBoundingClientRect();
-//     const clickX = e.clientX - bounds.left;
-
-//     setCurrentImageIndex((prev) =>
-//       clickX < bounds.width / 2
-//         ? prev === 0
-//           ? images.length - 1
-//           : prev - 1
-//         : prev === images.length - 1
-//         ? 0
-//         : prev + 1
-//     );
-//   };
-
-
-//   return (
-//     <div className="fixed inset-0 z-50 backdrop-blur-sm flex items-center justify-center">
-//       <div
-//         className="relative w-[90%] max-w-md h-[80vh] rounded-2xl overflow-hidden shadow-2xl cursor-pointer"
-//         onClick={handleImageClick}
-//       >
-//         <img
-//   src={images[currentImageIndex]}
-//   alt={profile.name}
-//   className="absolute inset-0 w-full h-full object-cover z-0"
-//   onError={(e) => {
-//     e.currentTarget.src = "/default-profile.png";
-//   }}
-// />
-
-
-//         <div className="absolute bottom-0 w-full bg-white/10 backdrop-blur-md border-t border-white/20 rounded-t-3xl p-4 text-white z-10">
-//           <h2 className="text-xl font-bold">
-//             {profile.name}, {profile.age}
-//           </h2>
-//           <p className="text-sm mt-1 text-white/80">{profile.bio}</p>
-
-//           <div className="mt-3 flex flex-wrap gap-2">
-//             {(profile.interests || []).map((tag, i) => (
-//               <span
-//                 key={i}
-//                 className="text-xs bg-white/20 px-2 py-1 rounded-full"
-//               >
-//                 {tag}
-//               </span>
-//             ))}
-//           </div>
-
-//           {profile.about && (
-//             <div className="mt-4 bg-white/10 text-white text-sm p-3 rounded-xl border border-white/20">
-//               <h3 className="font-semibold mb-1">✨ About Me:</h3>
-//               <p>{profile.about}</p>
-//             </div>
-//           )}
-//         </div>
-
-//         <button
-//           onClick={onClose}
-//           className="absolute top-2 right-2 z-20 text-white text-xl bg-black/40 hover:bg-black/60 rounded-full px-2 py-1"
-//         >
-//           ✕
-//         </button>
-//       </div>
-//     </div>
-//   );
-// }
-import { useState } from "react";
-
-export default function ProfileModal({ profile, onClose }) {
+export default function ProfileModal({ profile, onClose, canUnmatch = false, onMessage }) {
+  const [safetyOpen, setSafetyOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  // Close on Escape
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose?.();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   if (!profile) return null;
 
-  const images =
-    profile.images && profile.images.length > 0
-      ? profile.images
-      : ["/default-profile.png"]; // fallback image
+  const images = profile.images && profile.images.length > 0 ? profile.images : ["/default-profile.png"];
 
   const handleImageClick = (e) => {
     const bounds = e.currentTarget.getBoundingClientRect();
     const clickX = e.clientX - bounds.left;
-
     setCurrentImageIndex((prev) =>
-      clickX < bounds.width / 2
-        ? prev === 0
-          ? images.length - 1
-          : prev - 1
-        : prev === images.length - 1
-        ? 0
-        : prev + 1
+      clickX < bounds.width / 2 ? (prev === 0 ? images.length - 1 : prev - 1) : (prev + 1) % images.length
     );
   };
 
-  // Collect all "tags" together (interests + custom fields)
+  const interests = Array.isArray(profile?.interests) ? profile.interests : [];
   const tags = [
-    ...(profile?.interests || []),
+    ...interests,
     profile?.communicationStyle,
     profile?.loveLanguage,
     profile?.intellectualTurnOn,
     profile?.weekendVibe,
-  ].filter(Boolean); // remove null/undefined
+  ].filter(Boolean);
+  const bio = profile.bio || profile.about;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center">
-      <div
-        className="relative w-[90%] max-w-md h-[65vh] rounded-2xl overflow-hidden shadow-2xl cursor-pointer"
-        onClick={handleImageClick}
+    <motion.div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm font-app"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      onClick={onClose}
+    >
+      <motion.div
+        role="dialog"
+        aria-label={profile?.name || "Profile"}
+        initial={{ scale: 0.94, y: 20 }}
+        animate={{ scale: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 320, damping: 28 }}
+        className="relative h-[72vh] w-full max-w-sm overflow-hidden rounded-[28px] bg-surface shadow-2xl ring-1 ring-white/10"
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Background Image */}
         <img
           src={images[currentImageIndex]}
           alt={profile?.name || "Profile"}
-          className="absolute inset-0 w-full h-full object-cover z-0"
+          onClick={handleImageClick}
+          className="absolute inset-0 h-full w-full cursor-pointer object-cover"
           onError={(e) => {
             e.currentTarget.src = "/default-profile.png";
           }}
         />
 
-        {/* Info Section */}
-        <div className="absolute bottom-0 w-full bg-gradient-to-t from-black/70 via-black/40 to-transparent backdrop-blur-md p-5 text-white z-10">
-          <h2 className="text-xl font-bold drop-shadow-lg">
-            {profile?.name || "Unknown"}, {profile?.age || ""}
-          </h2>
-{/*           <p className="text-sm mt-1 text-white/90">{profile?.bio || ""}</p> */}
+        {images.length > 1 && (
+          <div className="absolute inset-x-3 top-3 z-20 flex gap-1.5">
+            {images.map((_, i) => (
+              <span key={i} className={`h-1 flex-1 rounded-full ${i === currentImageIndex ? "bg-white" : "bg-white/35"}`} />
+            ))}
+          </div>
+        )}
 
-          {/* Interests & Tags */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
+
+        <div className="absolute inset-x-0 bottom-0 z-10 p-5 text-white">
+          <h2 className="text-2xl font-extrabold">
+            {profile?.name || "Unknown"}
+            {profile?.age ? <span className="font-medium text-white/80">, {profile.age}</span> : null}
+          </h2>
+          {bio && <p className="mt-1 line-clamp-3 text-sm text-white/75">{bio}</p>}
           {tags.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-1.5">
               {tags.map((tag, i) => (
-                <span
-                  key={i}
-                  className="text-xs bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm border border-white/20 shadow-sm"
-                >
+                <span key={i} className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-medium backdrop-blur-md">
                   {tag}
                 </span>
               ))}
             </div>
           )}
-
-          {/* About Section */}
-{/*           {profile?.about && (
-            <div className="mt-3 bg-white/10 text-white/90 text-sm p-3 rounded-xl border border-white/20 shadow-md backdrop-blur-md">
-              <h3 className="font-semibold mb-1">✨ About Me:</h3>
-              <p>{profile.about}</p>
-            </div>
-          )} */}
+          {onMessage && (
+            <button
+              onClick={onMessage}
+              className="focus-ring mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-[15px] font-bold text-[#2a0f3d] active:scale-[0.98] cursor-pointer"
+            >
+              💬 Message
+            </button>
+          )}
         </div>
 
-        {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 z-20 text-white text-xl bg-black/50 hover:bg-black/70 rounded-full w-8 h-8 flex items-center justify-center shadow-lg backdrop-blur-sm"
+          aria-label="Close"
+          className="focus-ring absolute right-3 top-6 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md hover:bg-black/70 cursor-pointer"
         >
-          ✕
+          <X className="h-5 w-5" aria-hidden />
         </button>
+
+        {/* Report / block / unmatch */}
+        {profile?.id != null && (
+          <button
+            onClick={() => setSafetyOpen(true)}
+            aria-label={`More options for ${profile?.name || "this person"}`}
+            className="focus-ring absolute left-3 top-6 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md hover:bg-black/70 cursor-pointer"
+          >
+            <MoreHorizontal className="h-5 w-5" aria-hidden />
+          </button>
+        )}
+      </motion.div>
+
+      <div onClick={(e) => e.stopPropagation()}>
+        <SafetySheet
+          user={profile}
+          open={safetyOpen}
+          canUnmatch={canUnmatch}
+          onClose={() => setSafetyOpen(false)}
+          onDone={() => onClose?.()}
+        />
       </div>
-    </div>
+    </motion.div>
   );
 }

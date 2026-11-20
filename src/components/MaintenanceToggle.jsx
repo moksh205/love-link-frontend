@@ -1,98 +1,53 @@
-// import { checkMaintenance, setMaintenance } from "../api/admin";
-// import { useEffect, useState } from "react";
-// // import { checkMaintenance, setMaintenance } from "../api/misc";
-
-// export default function MaintenanceToggle() {
-//   const [enabled, setEnabled] = useState(false);
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//     const fetchStatus = async () => {
-//       try {
-//         const status = await checkMaintenance();
-//         setEnabled(status);
-//       } catch (err) {
-//         console.error("Failed to fetch maintenance mode status", err);
-//       } finally {
-//         setLoading(false);
-//       }
-//     };
-//     fetchStatus();
-//   }, []);
-
-//   const toggle = async () => {
-//     try {
-//       await setMaintenance(!enabled);
-//       setEnabled(!enabled);
-//     } catch (err) {
-//       console.error("Failed to toggle maintenance mode", err);
-//     }
-//   };
-
-//   if (loading) return null;
-
-//   return (
-//     <div className="mb-6">
-//       <label className="flex items-center gap-2 text-white">
-//         <input
-//           type="checkbox"
-//           checked={enabled}
-//           onChange={toggle}
-//           className="accent-pink-500"
-//         />
-//         <span>Maintenance Mode: {enabled ? "ON" : "OFF"}</span>
-//       </label>
-//     </div>
-//   );
-// }
-
-
-
-import { checkMaintenance, setMaintenance } from "../api/admin";
 import { useEffect, useState } from "react";
+import { Wrench } from "lucide-react";
+import { checkMaintenance, setMaintenance } from "../api/admin";
 
 export default function MaintenanceToggle() {
   const [enabled, setEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchStatus = async () => {
-      try {
-        const status = await checkMaintenance();
-        setEnabled(status);
-      } catch (err) {
-        // console.error("Failed to fetch maintenance mode status", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchStatus();
+    checkMaintenance()
+      .then(setEnabled)
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   const toggle = async () => {
     try {
       await setMaintenance(!enabled);
       setEnabled(!enabled);
-    } catch (err) {
-      // console.error("Failed to toggle maintenance mode", err);
+    } catch {
+      // handled by axios interceptor
     }
   };
 
   if (loading) return null;
 
   return (
-    <div className="mb-6">
-      <label className="flex items-center gap-3 cursor-pointer">
-        <span className="text-white font-medium">Maintenance Mode: {enabled ? "ON" : "OFF"}</span>
-        <div
-          onClick={toggle}
-          className={`w-14 h-7 flex items-center rounded-full p-1 duration-300 ${enabled ? "bg-pink-500" : "bg-white/30"}`}
-        >
-          <div
-            className={`bg-white w-5 h-5 rounded-full shadow-md transform duration-300 ${enabled ? "translate-x-7" : "translate-x-0"}`}
-          ></div>
-        </div>
-      </label>
+    <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-300/15">
+        <Wrench className="h-5 w-5 text-amber-300" aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">Maintenance mode</p>
+        <p className="text-xs text-white/50">{enabled ? "Users see the maintenance screen" : "App is live for everyone"}</p>
+      </div>
+      <button
+        role="switch"
+        aria-checked={enabled}
+        aria-label="Maintenance mode"
+        onClick={toggle}
+        className={`focus-ring relative h-8 w-14 shrink-0 rounded-full transition-colors cursor-pointer ${
+          enabled ? "bg-gradient-to-r from-pink-500 to-violet-500" : "bg-white/15"
+        }`}
+      >
+        <span
+          className={`absolute top-1 left-1 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+            enabled ? "translate-x-6" : ""
+          }`}
+        />
+      </button>
     </div>
   );
 }

@@ -1,12 +1,128 @@
 @import "tailwindcss";
 
+/* ========== APP THEME (logged-in pages) ========== */
+@theme {
+  --font-app: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+  --color-ink: #0b0710;
+  --color-surface: rgb(24 10 38 / 0.55); /* see-through glass over the iridescent bg */
+  --color-surface-2: rgb(40 16 60 / 0.7);
+  --color-line: rgb(255 255 255 / 0.14);
+}
+
+/* Height for pages that fill the screen (swipe deck, chat thread):
+   viewport minus header, page title and bottom nav on mobile; minus header on desktop */
+@utility page-fill {
+  height: calc(100dvh - 15.5rem);
+  @media (width >= 64rem) {
+    height: calc(100dvh - 8rem);
+  }
+}
+/* Discover swipe deck: no page title on mobile, so the card can be tall */
+@utility deck-fill {
+  height: calc(100dvh - 11.5rem);
+  @media (width >= 64rem) {
+    height: calc(100dvh - 8rem);
+  }
+}
+/* Open chat on mobile: no page title and no bottom nav */
+@utility thread-fill {
+  height: calc(100dvh - 72px - 0.75rem - env(safe-area-inset-bottom));
+  @media (width >= 64rem) {
+    height: calc(100dvh - 8rem);
+  }
+}
+
+/* ========== POP-UP NOTIFICATIONS (react-toastify) ========== */
+:root {
+  --toastify-color-dark: #2a1240;
+  --toastify-text-color-dark: #fff;
+  --toastify-color-success: #34d399;
+  --toastify-color-error: #fb7185;
+  --toastify-color-info: #f0abfc;
+  --toastify-color-warning: #fcd34d;
+  --toastify-font-family: var(--font-app);
+  --toastify-toast-bd-radius: 18px;
+  --toastify-toast-min-height: 56px;
+  --toastify-color-progress-dark: linear-gradient(90deg, #ec4899, #8b5cf6);
+}
+.Toastify__toast {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(16px);
+  background: rgb(36 14 54 / 0.9);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 12px 14px;
+}
+.Toastify__toast-icon {
+  width: 22px;
+}
+.Toastify__progress-bar--wrp {
+  height: 3px;
+  opacity: 0.9;
+}
+@media (max-width: 480px) {
+  .Toastify__toast-container--top-center {
+    top: max(0.75rem, env(safe-area-inset-top));
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    padding: 0;
+  }
+  .Toastify__toast {
+    margin-bottom: 0.5rem;
+    border-radius: 18px;
+  }
+}
+
+/* React Bits–style text effects */
+.shiny-text {
+  color: rgb(255 255 255 / 0.7);
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.95) 50%, transparent 65%) 0 0 / 200% 100%
+      no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.7));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shine 3s linear infinite;
+}
+@keyframes shine {
+  0% { background-position: 150% 0, 0 0; }
+  100% { background-position: -50% 0, 0 0; }
+}
+.gradient-text {
+  background: linear-gradient(90deg, #f9a8d4, #e879f9, #c4b5fd, #f9a8d4);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-move 6s ease-in-out infinite alternate;
+}
+@keyframes gradient-move {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shiny-text, .gradient-text { animation: none; }
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid #fb7185;
+    outline-offset: 2px;
+  }
+}
+
 /* ========== GENERAL ========== */
 body {
   overflow: hidden;
-  height: 100vh;
-  background-color: #0d0d0d;
+  height: 100dvh;
+  background-color: #0b0710;
   color: white;
-  font-family: inherit;
+  font-family: var(--font-app);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none; /* our own pull-to-refresh handles this (MobileGestures) */
 }
 
 /* Hide scrollbar */

@@ -1,116 +1,103 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { useEffect } from "react";
-import WelcomePage from "./Pages/WelcomePage";
-import FeaturesPage from "./Pages/FeaturesPage";
-import LoginSignup from "./Pages/LoginSignup";
-import ProfileSetup from "./Pages/ProfileSetup/ProfileSetup";
-import Browse from "./Pages/Browse";
-import Random from "./Pages/Random";
-import Likes from "./Pages/Likes";
-import Chat from "./Pages/Chat";
-import Profile from "./Pages/Profile";
-import MatchesPage from "./Pages/Matches";
-import Layout from "./Layout";
-
-
-import AdminDashboard from "./Pages/Admin/AdminDashboard";
-import UserGuard from "./Guards/UserGuard";
-import UsersPage from "./Pages/Admin/UsersPage";
-import BannedPage from "./Pages/Admin/BannedPage";
-import ReportsPage from "./Pages/Admin/ReportsPage";
-import Banned from "./Pages/Banned";
-
-import AdminGuard from "./Guards/AdminGuard";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer, Slide } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import Maintenance from "./Pages/Maintenance";
-import NotFound from "./components/NotFound";
+import Layout from "./Layout";
+import UserGuard from "./Guards/UserGuard";
+import AdminGuard from "./Guards/AdminGuard";
+import Loading from "./components/Loading";
+import PWAInstallPrompt from "./components/PWAInstallPrompt";
+import Iridescence from "./components/Iridescence";
+import MobileGestures from "./components/MobileGestures";
 import { getUser } from "./utils/axios";
 
-import PWAInstallPrompt from "./components/PWAInstallPrompt";
+// Each page is downloaded only when it's first opened (smaller first load on phones)
+const WelcomePage = lazy(() => import("./Pages/WelcomePage"));
+const FeaturesPage = lazy(() => import("./Pages/FeaturesPage"));
+const LoginSignup = lazy(() => import("./Pages/LoginSignup"));
+const ProfileSetup = lazy(() => import("./Pages/ProfileSetup/ProfileSetup"));
+const Browse = lazy(() => import("./Pages/Browse"));
+const Random = lazy(() => import("./Pages/Random"));
+const Likes = lazy(() => import("./Pages/Likes"));
+const Chat = lazy(() => import("./Pages/Chat"));
+const Profile = lazy(() => import("./Pages/Profile"));
+const MatchesPage = lazy(() => import("./Pages/Matches"));
+const AdminDashboard = lazy(() => import("./Pages/Admin/AdminDashboard"));
+const Banned = lazy(() => import("./Pages/Banned"));
+const Maintenance = lazy(() => import("./Pages/Maintenance"));
+const NotFound = lazy(() => import("./components/NotFound"));
 
-import Iridescence from "./components/Iridescence"; // ✅ global background
-// import { ensureCsrfToken } from "./utils/csrf";
+// Kept outside the component so the WebGL background isn't rebuilt on every render
+const BG_COLOR = [0.4, 0.1, 0.5];
 
 function AppRoutes() {
   const location = useLocation();
   const user = getUser();
 
   return (
-    <Routes>
-      {/* Root redirect if user logged in */}
-      <Route
-        path="/"
-        element={
-          user && location.pathname === "/" ? (
-            <Navigate to="/browse" replace />
-          ) : (
-            <WelcomePage />
-          )
-        }
-      />
+    <Suspense fallback={<Loading />}>
+      <Routes>
+        {/* Logged-in users skip the welcome page */}
+        <Route
+          path="/"
+          element={user && location.pathname === "/" ? <Navigate to="/browse" replace /> : <WelcomePage />}
+        />
 
-      {/* Public Pages */}
-      <Route path="/features" element={<FeaturesPage />} />
-      <Route path="/auth" element={<LoginSignup />} />
-      <Route path="/profile-setup" element={<ProfileSetup />} />
+        {/* Public pages */}
+        <Route path="/features" element={<FeaturesPage />} />
+        <Route path="/auth" element={<LoginSignup />} />
+        <Route path="/profile-setup" element={<ProfileSetup />} />
 
-      {/* Protected User Routes */}
-      <Route element={<UserGuard />}>
-        <Route element={<Layout />}>
-          <Route path="/browse" element={<Browse />} />
-          <Route path="/random" element={<Random />} />
-          <Route path="/likes" element={<Likes />} />
-          <Route path="/chat" element={<Chat />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/matches" element={<MatchesPage />} />
+        {/* Logged-in pages (shared header + bottom nav) */}
+        <Route element={<UserGuard />}>
+          <Route element={<Layout />}>
+            <Route path="/browse" element={<Browse />} />
+            <Route path="/random" element={<Random />} />
+            <Route path="/likes" element={<Likes />} />
+            <Route path="/chat" element={<Chat />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/matches" element={<MatchesPage />} />
+          </Route>
         </Route>
-      </Route>
 
-      {/* Admin Routes */}
-      <Route element={<AdminGuard />}>
-        <Route path="/admin/*" element={<AdminDashboard />}>
-          <Route path="users" element={<UsersPage />} />
-          <Route path="banned" element={<BannedPage />} />
-          <Route path="reports" element={<ReportsPage />} />
-          <Route index element={<Navigate to="users" replace />} />
+        {/* Admin (AdminDashboard has its own nested routes) */}
+        <Route element={<AdminGuard />}>
+          <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
+          <Route path="/admin/*" element={<AdminDashboard />} />
         </Route>
-      </Route>
 
-      {/* Other Pages */}
-      <Route path="/banned" element={<Banned />} />
-      <Route path="/maintenance" element={<Maintenance />} />
-
-      {/* Fallback */}
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+        {/* Other pages */}
+        <Route path="/banned" element={<Banned />} />
+        <Route path="/maintenance" element={<Maintenance />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 }
 
 function App() {
-  // useEffect(() => {
-  //   // Initialize CSRF token when app starts
-  //   ensureCsrfToken();
-  // }, []);
   return (
-    <div className="relative w-full h-screen overflow-hidden">
-      {/* ✅ Global background once */}
-      <div className="fixed inset-0 -z-10">
-        <Iridescence
-          color={[0.4, 0.1, 0.5]}
-          speed={1}
-          amplitude={0.1}
-          mouseReact={false}
-        />
+    <div className="relative h-dvh w-full overflow-hidden font-app text-white">
+      {/* Iridescent background for the whole app */}
+      <div className="fixed inset-0 z-0">
+        <Iridescence color={BG_COLOR} speed={1} amplitude={0.1} mouseReact={false} />
       </div>
 
-      {/* Routes */}
+      {/* Pull-down to refresh + swipe from left edge to go back (phones) */}
+      <MobileGestures />
+
       <AppRoutes />
 
-      {/* Global components */}
-     
-      <ToastContainer position="top-center" autoClose={2000} />
+      <ToastContainer
+        position="top-center"
+        autoClose={2500}
+        theme="dark"
+        newestOnTop
+        limit={2}
+        closeButton={false}
+        transition={Slide}
+      />
       <PWAInstallPrompt />
     </div>
   );

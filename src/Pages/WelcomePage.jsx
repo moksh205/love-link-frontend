@@ -1,80 +1,113 @@
-import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import Iridescence from "../components/Iridescence";
+﻿import { Link, useNavigate } from "react-router-dom";
+import { motion, MotionConfig } from "framer-motion";
+import { Heart, MessageCircle, Sparkles } from "lucide-react";
+import moksh from "../assets/moksh.jpeg";
+import neha from "../assets/neha.jpeg";
+import k from "../assets/k.jpg";
+import { PrimaryButton, Screen } from "../components/ui";
+import { Brand } from "../components/BottomNavBar";
+import BlurText from "../components/bits/BlurText";
+import ClickSpark from "../components/bits/ClickSpark";
 
-const hearts = Array.from({ length: 15 });
+// Hero collage photos from src/assets (pos = which part of the photo to show)
+const collage = [
+  { src: moksh, pos: "center 40%" },
+  { src: neha, pos: "center 42%" },
+  { src: k, pos: "center 28%" },
+];
+const tilts = ["-rotate-[8deg] -translate-x-16", "z-10 scale-110", "rotate-[8deg] translate-x-16"];
 
 export default function WelcomePage() {
+  const navigate = useNavigate();
+
   return (
-    <div className="relative overflow-hidden min-h-screen flex flex-col items-center justify-center px-4 sm:px-8 text-center">
-      {/* 🌈 Iridescent Background */}
-      <div className="fixed inset-0 -z-10">
-        <Iridescence color={[0.4, 0.1, 0.5]} speed={1} amplitude={0.1} mouseReact={false} />
-      </div>
-
-      {/* 💖 Floating Hearts */}
-      {hearts.map((_, i) => {
-        // compute random-ish values (deterministic per render)
-        const left = `${(i * 13) % 100}%`;
-        const top = `${(i * 7 + (i % 3) * 5) % 100}%`;
-        const delay = (i * 0.4) % 5;
-        const duration = 5 + (i % 4) * 0.8;
-
-        return (
-          <motion.div
-            key={`heart-${i}`}
-            className="absolute text-pink-400 text-2xl select-none pointer-events-none z-0"
-            style={{ left, top }}
-            initial={{ opacity: 0, y: 0 }}
-            animate={{ opacity: [0, 1, 0], y: -80 }}
-            transition={{
-              duration,
-              repeat: Infinity,
-              delay,
-              ease: "easeInOut",
-            }}
-            aria-hidden
+    <MotionConfig reducedMotion="user">
+      <Screen>
+        <header className="flex items-center justify-between py-2">
+          <Brand />
+          <Link
+            to="/auth"
+            className="focus-ring rounded-full px-4 py-2.5 text-sm font-semibold text-white/80 hover:text-white"
           >
-            💖
-          </motion.div>
-        );
-      })}
+            Log in
+          </Link>
+        </header>
 
-      {/* 💬 Glassmorphic Content Card */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.6 }}
-        className="bg-white/10 border border-white/20 backdrop-blur-xl rounded-3xl shadow-2xl p-8 sm:p-12 max-w-xl w-full z-10 mb-11"
-      >
-        <motion.h1
-          className="text-4xl sm:text-5xl font-extrabold text-white mb-4 drop-shadow"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          Love-Link 💘
-        </motion.h1>
-
-        <motion.p
-          className="text-pink-100 text-sm sm:text-lg mb-6 leading-relaxed"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-        >
-          A private dating platform for JIIT students. Discover new connections, chat freely, and find your match! 💌
-        </motion.p>
-
-        <Link to="/features" aria-label="Get started with Love-Link">
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="bg-white/20 border border-pink-300 text-white px-6 py-2 rounded-full font-semibold backdrop-blur-md shadow-md hover:bg-white/30 transition duration-200"
+        {/* Photo collage */}
+        <div className="relative mt-8 flex h-72 items-center justify-center">
+          {collage.map(({ src, pos }, i) => (
+            <motion.div
+              key={src}
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 + i * 0.12, type: "spring", stiffness: 200, damping: 20 }}
+              className={`absolute ${tilts[i]}`}
+            >
+              <img
+                src={src}
+                alt=""
+                style={{ objectPosition: pos }}
+                className="h-56 w-40 rounded-[28px] object-cover shadow-2xl shadow-black/40 ring-2 ring-white/40"
+              />
+            </motion.div>
+          ))}
+          <motion.span
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.6, type: "spring" }}
+            className="absolute -bottom-2 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-violet-500 shadow-xl shadow-pink-500/40"
           >
-            Get Started
-          </motion.button>
-        </Link>
-      </motion.div>
-    </div>
+            <Heart className="h-7 w-7 text-white" fill="currentColor" aria-hidden />
+          </motion.span>
+        </div>
+
+        {/* Copy */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.35 }}
+          className="mt-12 text-center"
+        >
+          <BlurText
+            as="h1"
+            text="Find your person on campus"
+            startDelay={0.4}
+            highlightFrom={3}
+            className="block font-display text-[40px] italic leading-[1.1] drop-shadow-lg"
+          />
+          <p className="mx-auto mt-3 max-w-xs text-[15px] leading-relaxed text-white/80">
+            A private dating app just for JIIT students. Discover, match and chat.
+          </p>
+        </motion.div>
+
+        <ul className="mt-6 flex flex-wrap justify-center gap-2 text-xs font-medium text-white">
+          {[
+            { icon: Sparkles, text: "JIIT only" },
+            { icon: Heart, text: "Swipe & match" },
+            { icon: MessageCircle, text: "Chat freely" },
+          ].map(({ icon: Icon, text }) => (
+            <li key={text} className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 backdrop-blur-md">
+              <Icon className="h-3.5 w-3.5 text-pink-200" aria-hidden />
+              {text}
+            </li>
+          ))}
+        </ul>
+
+        {/* Actions (bottom, thumb zone) */}
+        <div className="mt-auto space-y-2 pt-10">
+          <ClickSpark sparkColor="#f0abfc">
+            <PrimaryButton className="w-full py-4 text-base" onClick={() => navigate("/auth?mode=signup")}>
+              Create account
+            </PrimaryButton>
+          </ClickSpark>
+          <button
+            onClick={() => navigate("/features")}
+            className="focus-ring w-full rounded-full border border-white/25 bg-white/10 py-4 text-base font-semibold text-white backdrop-blur-md hover:bg-white/15 cursor-pointer"
+          >
+            How it works
+          </button>
+        </div>
+      </Screen>
+    </MotionConfig>
   );
 }

@@ -22,5 +22,7 @@ export default defineConfig({
   },
   server: {
     port: 8080,
+    host: true, // listen on all addresses so tunnels can reach it
+    allowedHosts: ['.devtunnels.ms'], // allow VS Code / Dev Tunnels URLs
   },
 });

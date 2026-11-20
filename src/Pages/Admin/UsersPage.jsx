@@ -1,207 +1,9 @@
-// import { useState, useEffect, useCallback } from "react";
-// import { fetchUsersWithSearch, banUser, unbanUser } from "../../api/admin";
-// import { toast } from "react-toastify";
-// import Loading from "../../components/Loading";
-// import MaintenanceToggle from "../../components/MaintenanceToggle";
-
-// const ITEMS_PER_PAGE = 8;
-
-// export default function UsersPage() {
-//   const [users, setUsers] = useState([]);
-//   const [page, setPage] = useState(0);
-//   const [totalPages, setTotalPages] = useState(1);
-//   const [loading, setLoading] = useState(false);
-//   const [search, setSearch] = useState("");
-//   const [sortBy, setSortBy] = useState("name");
-//   const [filterStatus, setFilterStatus] = useState("all");
-//   const [filterGender, setFilterGender] = useState("all");
-
-//   const [debouncedSearch, setDebouncedSearch] = useState(search);
-  
-
-//   useEffect(() => {
-//   const handler = setTimeout(() => {
-//     setDebouncedSearch(search);
-//   }, 500); // Adjust debounce delay as needed (ms)
-
-//   return () => {
-//     clearTimeout(handler);
-//   };
-// }, [search]);
-
-
-// const loadUsers = useCallback(async () => {
-//   setLoading(true);
-//   try {
-//     const data = await fetchUsersWithSearch({
-//       query: debouncedSearch,
-//       gender: filterGender,
-//       status: filterStatus,
-//       page,
-//       size: ITEMS_PER_PAGE
-//     });
-//     let userList = [...data.content];
-
-//     // Optional client-side sort
-//     userList.sort((a, b) => {
-//       if (sortBy === "name") return (a.name || "").localeCompare(b.name || "");
-//       if (sortBy === "age") return a.age - b.age;
-//       if (sortBy === "status") return (a.isBanned ? 1 : 0) - (b.isBanned ? 1 : 0);
-//       return 0;
-//     });
-
-//     setUsers(userList);
-//     setTotalPages(data.totalPages);
-//   } catch (err) {
-//     //toast.error("Failed to load users: " + err.message);
-//     setUsers([]);
-//   } finally {
-//     setLoading(false);
-//   }
-// }, [debouncedSearch, filterGender, filterStatus, page, sortBy]);
-
-
-//   useEffect(() => {
-//     loadUsers();
-//   }, [loadUsers]);
-
-//   const total = users.length;
-//   const banned = users.filter((u) => u.isBanned).length;
-//   const male = users.filter((u) => u.gender === "Male").length;
-//   const female = users.filter((u) => u.gender === "Female").length;
-
-//   const handleBan = async (user) => {
-//     try {
-//       await banUser(user.id);
-//       //toast.success("User banned");
-//       loadUsers();
-//     } catch {
-//       //toast.error("Failed to ban user");
-//     }
-//   };
-
-//   const handleUnban = async (user) => {
-//     try {
-//       await unbanUser(user.id);
-//       //toast.success("User unbanned");
-//       loadUsers();
-//     } catch {
-//       //toast.error("Failed to unban user");
-//     }
-//   };
-
-//   return (
-    
-//     <div className="max-w-4xl mx-auto px-4 py-8">
-//       <h2 className="text-3xl font-bold mb-6 text-white">All Users</h2>
-
-//   {/* Admin-only: Maintenance Toggle */}
-//   <MaintenanceToggle />
-
-
-//       {/* Summary Cards */}
-//       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-//         {[
-//           { label: "Total Users", value: total },
-//           { label: "Banned", value: banned },
-//           { label: "Males", value: male },
-//           { label: "Females", value: female }
-//         ].map((item, i) => (
-//           <div key={i} className="bg-white/10 text-white p-4 rounded-xl text-center">
-//             <p className="text-xl font-semibold">{item.value}</p>
-//             <p className="text-sm text-white/60">{item.label}</p>
-//           </div>
-//         ))}
-//       </div>
-
-//       {/* Filters */}
-//       <div className="flex flex-wrap gap-4 mb-6">
-//         <input
-//           type="text"
-//           placeholder="Search by name"
-//           className="bg-white/10 text-white px-3 py-1 rounded-lg outline-none placeholder:text-white/50"
-//           value={search}
-//           onChange={(e) => setSearch(e.target.value)}
-//         />
-//         <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}
-//           className="bg-white/10 text-white px-3 py-1 rounded-lg border border-white/20">
-//           <option value="all">All Status</option>
-//           <option value="active">Active</option>
-//           <option value="banned">Banned</option>
-//         </select>
-//         <select value={filterGender} onChange={(e) => setFilterGender(e.target.value)}
-//           className="bg-white/10 text-white px-3 py-1 rounded-lg border border-white/20">
-//           <option value="all">All Genders</option>
-//           <option value="Male">Male</option>
-//           <option value="Female">Female</option>
-//         </select>
-//         <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}
-//           className="bg-white/10 text-white px-3 py-1 rounded-lg border border-white/20">
-//           <option value="name">Sort by Name</option>
-//           <option value="age">Sort by Age</option>
-//           <option value="status">Sort by Status</option>
-//         </select>
-//       </div>
-
-//       {/* User List */}
-//       <div className="space-y-4">
-//         {loading ? (
-//           <div className="text-white"><Loading></Loading></div>
-//         ) : users.length === 0 ? (
-//           <div className="text-white/70">No users found.</div>
-//         ) : (
-//           users.map((user) => (
-//             <div key={user.id} className="bg-white/10 border border-white/20 p-4 rounded-xl flex justify-between items-center">
-//               <div className="flex items-center gap-4">
-//                 <img
-//                   src={user?.photos?.[0]?.base64 || "/default-profile.png"}
-//                   alt={user.name || "Profile"}
-//                   className="w-14 h-14 rounded-full object-cover border-2 border-white/30"
-//                 />
-//                 <div>
-//                   <p className="text-lg font-semibold text-white">{user.name}</p>
-//                   <p className="text-sm text-white/60">Age: {user.age}</p>
-//                   <p className="text-sm text-white/60">Gender: {user.gender}</p>
-//                   <p className={`text-sm ${user.isBanned ? "text-red-400" : "text-green-400"}`}>
-//                     Status: {user.isBanned ? "banned" : "active"}
-//                   </p>
-//                 </div>
-//               </div>
-//               <button
-//                 onClick={() => (user.isBanned ? handleUnban(user) : handleBan(user))}
-//                 className={`px-4 py-1 rounded-full text-sm ${
-//                   user.isBanned ? "bg-green-500 hover:bg-green-600" : "bg-red-500 hover:bg-red-600"
-//                 } text-white`}
-//               >
-//                 {user.isBanned ? "Unban" : "Ban"}
-//               </button>
-//             </div>
-//           ))
-//         )}
-//       </div>
-
-//       {/* Pagination */}
-//       <div className="mt-6 flex justify-center gap-2">
-//         {Array.from({ length: totalPages }).map((_, idx) => (
-//           <button
-//             key={idx}
-//             onClick={() => setPage(idx)}
-//             className={`px-3 py-1 rounded-full text-sm ${
-//               page === idx ? "bg-pink-500 text-white" : "bg-white/10 text-white hover:bg-white/20"
-//             }`}
-//           >
-//             {idx + 1}
-//           </button>
-//         ))}
-//       </div>
-//     </div>
-//   );
-// }
-
 import { useState, useEffect, useCallback } from "react";
 import { fetchUsersWithSearch, banUser, unbanUser } from "../../api/admin";
 import Loading from "../../components/Loading";
 import MaintenanceToggle from "../../components/MaintenanceToggle";
+import CountUp from "../../components/bits/CountUp";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 
 const ITEMS_PER_PAGE = 8;
 
@@ -267,7 +69,7 @@ export default function UsersPage() {
         female: femaleCount
       });
 
-    } catch (err) {
+    } catch {
       setUsers([]);
       setTotals({ totalUsers: 0, banned: 0, male: 0, female: 0 });
     } finally {
@@ -283,126 +85,146 @@ export default function UsersPage() {
     try {
       await banUser(user.id);
       loadUsers();
-    } catch {}
+    } catch {
+      // handled by the axios interceptor
+    }
   };
 
   const handleUnban = async (user) => {
     try {
       await unbanUser(user.id);
       loadUsers();
-    } catch {}
+    } catch {
+      // handled by the axios interceptor
+    }
   };
 
-  return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <h2 className="text-3xl font-bold mb-6 text-white">All Users</h2>
+  const selectCls =
+    "focus-ring min-h-11 rounded-xl border border-line bg-surface px-3 text-sm text-white outline-none cursor-pointer";
 
+  return (
+    <div className="space-y-5">
       <MaintenanceToggle />
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+      {/* Summary */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: "Total Users", value: totals.totalUsers },
-          { label: "Banned", value: totals.banned },
-          { label: "Males", value: totals.male },
-          { label: "Females", value: totals.female }
-        ].map((item, i) => (
-          <div key={i} className="bg-white/10 text-white p-4 rounded-xl text-center">
-            <p className="text-xl font-semibold">{item.value}</p>
-            <p className="text-sm text-white/60">{item.label}</p>
+          { label: "Total users", value: totals.totalUsers, color: "text-white" },
+          { label: "Banned", value: totals.banned, color: "text-pink-400" },
+          { label: "Male", value: totals.male, color: "text-sky-300" },
+          { label: "Female", value: totals.female, color: "text-pink-300" },
+        ].map((item) => (
+          <div key={item.label} className="rounded-2xl border border-line bg-surface p-4">
+            <p className={`text-2xl font-extrabold ${item.color}`}>
+              <CountUp to={Number(item.value) || 0} />
+            </p>
+            <p className="text-xs text-white/50">{item.label}</p>
           </div>
         ))}
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-4 mb-6">
-        <input
-          type="text"
-          placeholder="Search by name"
-          className="bg-white/10 text-white px-3 py-1 rounded-lg outline-none placeholder:text-white/50"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <select
-  value={filterStatus}
-  onChange={(e) => setFilterStatus(e.target.value)}
-  className="bg-gray-900 text-white px-3 py-1 rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-pink-500"
->
-  <option className="bg-gray-900 text-white" value="all">All Status</option>
-  <option className="bg-gray-900 text-white" value="active">Active</option>
-  <option className="bg-gray-900 text-white" value="banned">Banned</option>
-</select>
-
-        <select
-  value={filterGender}
-  onChange={(e) => setFilterGender(e.target.value)}
-  className="bg-gray-900 text-white px-3 py-1 rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-pink-500"
->
-  <option className="bg-gray-900 text-white" value="all">All Genders</option>
-  <option className="bg-gray-900 text-white" value="Male">Male</option>
-  <option className="bg-gray-900 text-white" value="Female">Female</option>
-</select>
-
-        <select
-  value={sortBy}
-  onChange={(e) => setSortBy(e.target.value)}
-  className="bg-gray-900 text-white px-3 py-1 rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-pink-500"
->
-  <option className="bg-gray-900 text-white" value="name">Sort by Name</option>
-  <option className="bg-gray-900 text-white" value="age">Sort by Age</option>
-  <option className="bg-gray-900 text-white" value="status">Sort by Status</option>
-</select>
-
+      <div className="space-y-2">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-white/40" aria-hidden />
+          <label htmlFor="admin-search" className="sr-only">Search by name</label>
+          <input
+            id="admin-search"
+            type="search"
+            placeholder="Search by name"
+            className="w-full rounded-2xl border border-line bg-surface py-3 pl-10 pr-4 text-base text-white placeholder:text-white/35 outline-none focus:border-pink-400/60"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+          <select aria-label="Status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className={selectCls}>
+            <option value="all">All status</option>
+            <option value="active">Active</option>
+            <option value="banned">Banned</option>
+          </select>
+          <select aria-label="Gender" value={filterGender} onChange={(e) => setFilterGender(e.target.value)} className={selectCls}>
+            <option value="all">All genders</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+          <select aria-label="Sort" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className={selectCls}>
+            <option value="name">Sort: Name</option>
+            <option value="age">Sort: Age</option>
+            <option value="status">Sort: Status</option>
+          </select>
+        </div>
       </div>
 
-      {/* User List */}
-      <div className="space-y-4">
-        {loading ? (
-          <div className="text-white"><Loading /></div>
-        ) : users.length === 0 ? (
-          <div className="text-white/70">No users found.</div>
-        ) : (
-          users.map((user) => (
-            <div key={user.id} className="bg-white/10 border border-white/20 p-4 rounded-xl flex justify-between items-center">
-              <div className="flex items-center gap-4">
-                <img
-                  src={user?.photos?.[0]?.base64 || "/default-profile.png"}
-                  alt={user.name || "Profile"}
-                  className="w-14 h-14 rounded-full object-cover border-2 border-white/30"
-                />
-                <div>
-                  <p className="text-lg font-semibold text-white">{user.name}</p>
-                  <p className="text-sm text-white/60">Age: {user.age}</p>
-                  <p className="text-sm text-white/60">Gender: {user.gender}</p>
-                  <p className="text-sm text-white/60">Email: {user.email}</p>
-                  <p className={`text-sm ${user.isBanned ? "text-red-400" : "text-green-400"}`}>
-                    Status: {user.isBanned ? "banned" : "active"}
-                  </p>
-                </div>
+      {/* Users */}
+      {loading ? (
+        <Loading label="Loading users" />
+      ) : users.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-white/12 py-10 text-center text-sm text-white/55">No users found.</p>
+      ) : (
+        <ul className="space-y-2.5">
+          {users.map((user) => (
+            <li key={user.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
+              <img
+                src={user?.photos?.[0]?.base64 || "/default-profile.png"}
+                alt=""
+                className="h-14 w-14 shrink-0 rounded-full object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-2 font-semibold">
+                  <span className="truncate">{user.name}</span>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      user.isBanned ? "bg-pink-500/15 text-pink-300" : "bg-emerald-400/15 text-emerald-300"
+                    }`}
+                  >
+                    {user.isBanned ? "Banned" : "Active"}
+                  </span>
+                </p>
+                <p className="truncate text-xs text-white/50">
+                  {user.age} · {user.gender}
+                </p>
+                <p className="truncate text-xs text-white/40">{user.email}</p>
               </div>
               <button
                 onClick={() => (user.isBanned ? handleUnban(user) : handleBan(user))}
-                className={`px-4 py-1 rounded-full text-sm ${user.isBanned ? "bg-green-500 hover:bg-green-600" : "bg-red-500 hover:bg-red-600"} text-white`}
+                className={`focus-ring min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold cursor-pointer ${
+                  user.isBanned
+                    ? "bg-emerald-400/15 text-emerald-300 hover:bg-emerald-400/25"
+                    : "bg-pink-500/15 text-pink-300 hover:bg-pink-500/25"
+                }`}
               >
                 {user.isBanned ? "Unban" : "Ban"}
               </button>
-            </div>
-          ))
-        )}
-      </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {/* Pagination */}
-      <div className="mt-6 flex justify-center gap-2">
-        {Array.from({ length: totalPages }).map((_, idx) => (
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-3">
           <button
-            key={idx}
-            onClick={() => setPage(idx)}
-            className={`px-3 py-1 rounded-full text-sm ${page === idx ? "bg-pink-500 text-white" : "bg-white/10 text-white hover:bg-white/20"}`}
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            disabled={page === 0}
+            aria-label="Previous page"
+            className="focus-ring flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.06] disabled:opacity-30 cursor-pointer"
           >
-            {idx + 1}
+            <ChevronLeft className="h-5 w-5" aria-hidden />
           </button>
-        ))}
-      </div>
+          <span className="text-sm text-white/60">
+            Page {page + 1} of {totalPages}
+          </span>
+          <button
+            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+            disabled={page >= totalPages - 1}
+            aria-label="Next page"
+            className="focus-ring flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.06] disabled:opacity-30 cursor-pointer"
+          >
+            <ChevronRight className="h-5 w-5" aria-hidden />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

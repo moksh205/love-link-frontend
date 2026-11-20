@@ -1,118 +1,106 @@
-import { Link, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import OrbitCarousel from "../components/OrbitCarousel";
-import { useState, useRef } from "react";
-import Iridescence from "../components/Iridescence";
-import FeatureCardsOnScroll from "../components/FeatureCardsOnScroll";
-import TriggerHearts from "../utils/TriggerHearts";
+import { useNavigate } from "react-router-dom";
+import { motion, MotionConfig } from "framer-motion";
+import { ArrowLeft, Dices, EyeOff, Heart, Lock, MessageCircle, Shuffle, UserRoundPlus } from "lucide-react";
+import samples from "../data/profiles.json";
+import { IconButton, PrimaryButton, Screen } from "../components/ui";
+import BlurText from "../components/bits/BlurText";
+import AnimatedContent from "../components/bits/AnimatedContent";
+import ClickSpark from "../components/bits/ClickSpark";
+
+const FEATURES = [
+  { icon: MessageCircle, title: "Chat freely", text: "Start chatting the moment you match." },
+  { icon: EyeOff, title: "Anonymous chat", text: "Talk without revealing who you are. Great for shy JIITians!" },
+  { icon: Lock, title: "Private & safe", text: "Only verified JIIT emails can join." },
+  { icon: Shuffle, title: "Smart matching", text: "Matched by year, branch and interests." },
+];
+
+const STEPS = [
+  { icon: UserRoundPlus, title: "Sign up", text: "Use your JIIT email and set up your profile in 2 minutes." },
+  { icon: Heart, title: "Swipe", text: "Like who you vibe with. Swipe up to super like." },
+  { icon: Dices, title: "Match & chat", text: "When it's mutual, start talking. Or try a random match!" },
+];
 
 export default function FeaturesPage() {
-  // const [showHearts, setShowHearts] = useState(false);
-  // const navigate = useNavigate();
-  // const audioRef = useRef(null);
-
-  // const triggerHearts = () => {
-  //   setShowHearts(true);
-  //   audioRef.current?.play();
-  //   setTimeout(() => {
-  //     setShowHearts(false);
-  //     navigate("/auth");
-  //   }, 2000);
-  // };
-
-  // const totalHearts = 80;
-  // const randomHearts = Array.from({ length: totalHearts }).map((_, i) => {
-  //   const gap = 100 / totalHearts;
-  //   return {
-  //     id: i,
-  //     left: `${i * gap + Math.random() * gap * 0.4}%`,
-  //     top: `${Math.floor(Math.random() * 5) * 20}%`,
-  //     size: Math.random() * 30 + 10,
-  //     delay: Math.random() * 0.5,
-  //     emoji: ["💖", "❤️", "💘", "💕"][Math.floor(Math.random() * 4)],
-  //   };
-  // });
+  const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen relative text-center overflow-hidden">
-      {/* 🌈 Iridescent Background */}
-      <div className="fixed inset-0 -z-10">
-        <Iridescence color={[0.4, 0.1, 0.5]} speed={1} amplitude={0.1} mouseReact={false} />
-      </div>
+    <MotionConfig reducedMotion="user">
+      <Screen>
+        <header className="sticky top-0 z-10 -mx-5 flex items-center justify-between bg-black/20 px-5 py-2 backdrop-blur-md">
+          <IconButton label="Back" onClick={() => navigate("/")}>
+            <ArrowLeft className="h-5 w-5" aria-hidden />
+          </IconButton>
+          <button
+            onClick={() => navigate("/auth")}
+            className="focus-ring rounded-full px-4 py-2.5 text-sm font-semibold text-white/80 hover:text-white cursor-pointer"
+          >
+            Log in
+          </button>
+        </header>
 
-     
-      {/* {showHearts && (
-        <div className="absolute inset-0 z-50 pointer-events-none overflow-hidden">
-          {randomHearts.map((heart) => (
+        <section className="pt-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-pink-300">Discover JIITians</p>
+          <BlurText as="h1" text="Why Love-Link?" highlightFrom={1} className="mt-1 block font-display text-[36px] italic leading-tight" />
+
+          {/* Sample faces row */}
+          <div className="mt-5 flex items-center">
+            <div className="flex -space-x-3">
+              {samples.slice(0, 5).map((p) => (
+                <img key={p.id} src={p.images?.[0]} alt="" className="h-11 w-11 rounded-full object-cover ring-2 ring-ink" />
+              ))}
+            </div>
+            <p className="ml-3 text-sm text-white/60">JIITians are already here</p>
+          </div>
+        </section>
+
+        <section className="mt-8 grid grid-cols-2 gap-3">
+          {FEATURES.map(({ icon: Icon, title, text }, i) => (
             <motion.div
-              key={heart.id}
-              className="absolute"
-              style={{
-                left: heart.left,
-                top: "-40px",
-                fontSize: `${heart.size}px`,
-              }}
-              initial={{ y: 0, opacity: 1 }}
-              animate={{ y: "100vh", opacity: 0 }}
-              transition={{
-                duration: 2,
-                delay: heart.delay,
-              }}
+              key={title}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.06 }}
+              className="rounded-3xl border border-line bg-surface p-4"
             >
-              {heart.emoji}
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-pink-500/15">
+                <Icon className="h-5 w-5 text-pink-300" aria-hidden />
+              </span>
+              <p className="mt-3 font-semibold">{title}</p>
+              <p className="mt-1 text-[13px] leading-snug text-white/55">{text}</p>
             </motion.div>
           ))}
+        </section>
+
+        <AnimatedContent className="mt-10">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-white/45">How it works</h2>
+          <ol className="mt-4 space-y-0">
+            {STEPS.map(({ icon: Icon, title, text }, i) => (
+              <li key={title} className="relative flex gap-4 pb-6 last:pb-0">
+                {i < STEPS.length - 1 && <span aria-hidden className="absolute left-[21px] top-12 bottom-1 w-px bg-line" />}
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-violet-500">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <div className="pt-1">
+                  <p className="font-semibold">
+                    {i + 1}. {title}
+                  </p>
+                  <p className="text-sm text-white/55">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </AnimatedContent>
+
+        {/* Sticky CTA */}
+        <div className="sticky bottom-0 -mx-5 mt-10 bg-black/20 px-5 pt-4 pb-3 backdrop-blur-md">
+          <ClickSpark sparkColor="#f0abfc">
+            <PrimaryButton className="w-full py-4 text-base" onClick={() => navigate("/auth?mode=signup")}>
+              Get started
+            </PrimaryButton>
+          </ClickSpark>
         </div>
-      )}
-
-     
-      <audio
-        ref={audioRef}
-        src="/sounds/heart-pop.mp3"
-        preload="auto"
-        className="hidden"
-      /> */}
-
-    {/* 🟣 Fixed Top-Right Button Above Title */}
-<div className="fixed top-4 right-4 z-30">
-  <TriggerHearts navigateTo="/auth">
-    {({ triggerHearts }) => (
-      <button
-        onClick={triggerHearts}
-        className="bg-white/20 backdrop-blur-xl border border-pink-300 text-white px-6 py-2 rounded-full shadow-md font-semibold hover:bg-white/30 transition duration-200"
-      >
-        Get Started
-      </button>
-    )}
-  </TriggerHearts>
-</div>
-
-{/* ✅ Scrollable Section */}
-<div className="overflow-y-auto max-h-screen pb-28 px-4">
-  {/* 🔝 Title */}
-  <h2 className="text-3xl font-bold text-fuchsia-300 mt-20 pb-6">
-    Discover JIITians 💘
-  </h2>
-
-
-        {/* 🔄 Carousel */}
-        <OrbitCarousel />
-
-        {/* Features Section */}
-        <div className="mt-16 max-w-6xl mx-auto text-center">
-          <motion.h2
-            className="text-3xl sm:text-4xl font-bold text-fuchsia-300 mb-10"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            Why Love-Link?
-          </motion.h2>
-
-          {/* 💡 Feature Cards */}
-          <FeatureCardsOnScroll />
-        </div>
-      </div>
-    </div>
+      </Screen>
+    </MotionConfig>
   );
 }

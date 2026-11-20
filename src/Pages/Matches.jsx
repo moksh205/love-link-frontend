@@ -1,77 +1,124 @@
+// Matches — clean glass list
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axiosInstance from "../utils/axios"; // Adjust path if needed
-
+import { HeartHandshake, MessageCircle } from "lucide-react";
+import axiosInstance from "../utils/axios";
+import Loading from "../components/Loading";
+import CountUp from "../components/bits/CountUp";
+import ProfileModal from "../components/ProfileModal";
+import { EmptyState, GlassRow, ListGroup, PrimaryButton, RoundAction, SectionTitle, ago, photoSrc } from "../components/ui";
+import { useHiddenUsers, visibleOnly } from "../utils/safety";
+import { useChat } from "../components/ChatProvider";
 
 export default function Matches() {
-  const [matches, setMatches] = useState([]);
+  const [allMatches, setMatches] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [preview, setPreview] = useState(null);
   const navigate = useNavigate();
+  const chat = useChat();
+  useHiddenUsers(); // re-render when someone is blocked / unmatched
+  const matches = visibleOnly(allMatches);
 
- useEffect(() => {
-  const fetchMatches = async () => {
-    try {
-      const res = await axiosInstance.get("actions/matches?page=0&size=20");
-      const data = res.data.content;
+  useEffect(() => {
+    const fetchMatches = async () => {
+      try {
+        const res = await axiosInstance.get("actions/matches?page=0&size=50");
+        setMatches(
+          res.data.content.map((p) => ({
+            id: p.id,
+            name: p.name,
+            age: p.age,
+            bio: p.about || "",
+            branch: p.branch,
+            interests: p.interests,
+            matchedAt: p.matchedAt,
+            chatted: !!p.lastMessage,
+            images: (p.photos || []).map(photoSrc).filter(Boolean),
+          }))
+        );
+      } catch {
+        // handled by axios interceptor
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMatches();
+  }, []);
 
-      const transformed = data.map((p) => ({
-        id: p.id,
-        name: p.name,
-        age: p.age,
-        bio: p.about || "",
-        images: p.photos?.map(photo => photo.base64 || photo.url) || [],
-      }));
+  const chatWith = (id) => navigate(`/chat?user=${id}`);
 
-      setMatches(transformed);
-    } catch (error) {
-      // console.error("Failed to load matches:", error);
-    }
+  if (loading) return <Loading label="Loading matches" />;
+
+  if (matches.length === 0) {
+    return (
+      <EmptyState
+        icon={HeartHandshake}
+        title="No matches yet"
+        text="When someone you liked likes you back, they'll show up here 💞"
+        action={<PrimaryButton onClick={() => navigate("/browse")}>Start swiping</PrimaryButton>}
+      />
+    );
+  }
+
+  const fresh = matches.filter((m) => !m.chatted);
+  const talking = matches.filter((m) => m.chatted);
+
+  const row = (m, isNew) => {
+    const unread = chat?.unread?.[String(m.id)] || 0;
+    const sub = isNew
+      ? `New match${m.matchedAt ? ` · ${ago(m.matchedAt)}` : ""} — say hi 👋`
+      : [m.branch, m.matchedAt && `matched ${ago(m.matchedAt)} ago`].filter(Boolean).join(" · ");
+    return (
+      <GlassRow
+        key={m.id}
+        src={m.images?.[0]}
+        name={m.name}
+        age={m.age}
+        sub={unread ? `${unread} new message${unread > 1 ? "s" : ""}` : sub}
+        highlight={unread > 0}
+        onClick={() => setPreview(m)}
+        right={
+          <RoundAction label={`Message ${m.name}`} primary={isNew || unread > 0} onClick={() => chatWith(m.id)}>
+            <MessageCircle className="h-5 w-5" aria-hidden />
+          </RoundAction>
+        }
+      />
+    );
   };
 
-  fetchMatches();
-}, []);
-
-
   return (
-    <div className="relative min-h-screen px-4 pt-20 pb-32 bg-transparent backdrop-blur-md text-white overflow-hidden">
-      {/* Glowing Blobs */}
-      <div className="absolute w-72 h-72 bg-pink-300 opacity-20 rounded-full blur-3xl top-0 left-0 animate-pulse" />
-      <div className="absolute w-72 h-72 bg-purple-300 opacity-20 rounded-full blur-3xl bottom-0 right-0 animate-pulse" />
-
-      <h1 className="text-3xl sm:text-4xl font-bold text-center mb-6 drop-shadow z-10 relative">
-        💘 Your Matches
-      </h1>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto z-10 relative">
-        {matches.map((user) => (
-          <div
-            key={user.id}
-            onClick={() => navigate(`/chat?user=${user.id}`)}
-            className="relative cursor-pointer bg-white/10 backdrop-blur-xl rounded-2xl p-4 flex items-center gap-4 border border-white/20 shadow-xl hover:bg-white/20 transition"
-          >
-            {/* MATCH STAMP */}
-            <div className="absolute top-2 right-2 rotate-[15deg] text-pink-500 text-xs font-extrabold tracking-widest bg-white/20 px-2 py-1 rounded-full border border-pink-400 shadow backdrop-blur-sm opacity-70 pointer-events-none">
-              MATCH 💖
-            </div>
-
-            <img
-              src={user.images?.[0]}
-              alt={user.name}
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-white/30"
-            />
-            <div>
-              <h2 className="text-lg font-bold text-white drop-shadow">
-                {user.name}, {user.age}
-              </h2>
-              <p className="text-xs text-white/70 mt-1">Tap to start chatting 💬</p>
-            </div>
-          </div>
-        ))}
+    <div className="space-y-6">
+      {/* Count */}
+      <div className="flex items-center gap-4 rounded-3xl border border-line bg-surface p-4 backdrop-blur-xl">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-violet-500">
+          <HeartHandshake className="h-6 w-6" aria-hidden />
+        </span>
+        <div>
+          <p className="text-[17px] font-bold">
+            <CountUp to={matches.length} /> {matches.length === 1 ? "match" : "matches"}
+          </p>
+          <p className="text-[13px] text-white/60">
+            {fresh.length ? `${fresh.length} waiting for your first message` : "Keep the convos going 💬"}
+          </p>
+        </div>
       </div>
 
-      {matches.length === 0 && (
-        <p className="text-center text-white/70 mt-10 z-10 relative">
-          No matches yet 💔 Keep swiping!
-        </p>
+      {fresh.length > 0 && (
+        <section>
+          <SectionTitle>New ✨</SectionTitle>
+          <ListGroup>{fresh.map((m) => row(m, true))}</ListGroup>
+        </section>
+      )}
+
+      {talking.length > 0 && (
+        <section>
+          <SectionTitle>Talking</SectionTitle>
+          <ListGroup>{talking.map((m) => row(m, false))}</ListGroup>
+        </section>
+      )}
+
+      {preview && (
+        <ProfileModal profile={preview} canUnmatch onMessage={() => chatWith(preview.id)} onClose={() => setPreview(null)} />
       )}
     </div>
   );

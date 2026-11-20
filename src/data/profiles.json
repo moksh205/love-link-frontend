@@ -6,12 +6,15 @@
     "gender": "female",
     "zodiac": "♓ Pisces",
     "images": [
-      "https://images.unsplash.com/photo-1607746882042-944635dfe10e?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=800&q=80"
     ],
     "bio": "B.Tech CSE - Loves Anime, Photography 📸",
-    "interests": ["Anime", "Dogs", "Coding"],
+    "interests": [
+      "Anime",
+      "Dogs",
+      "Coding"
+    ],
     "createdAt": "2025-06-28T00:00:00.000Z"
   },
   {
@@ -21,11 +24,15 @@
     "gender": "male",
     "zodiac": "♌ Leo",
     "images": [
-      "https://images.unsplash.com/photo-1520813792240-56fc4a3765a7?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80"
     ],
     "bio": "ECE Final Year - Gym Rat & Gamer 🎮",
-    "interests": ["Gaming", "Workout", "Music"],
+    "interests": [
+      "Gaming",
+      "Workout",
+      "Music"
+    ],
     "createdAt": "2025-06-28T00:00:00.000Z"
   },
   {
@@ -35,11 +42,15 @@
     "gender": "female",
     "zodiac": "♊ Gemini",
     "images": [
-      "https://images.unsplash.com/photo-1552058544-f2b08422138a?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80"
     ],
     "bio": "Freshie - Obsessed with books & chai ☕",
-    "interests": ["Books", "Chai", "Art"],
+    "interests": [
+      "Books",
+      "Chai",
+      "Art"
+    ],
     "createdAt": "2025-06-28T00:00:00.000Z"
   },
   {
@@ -49,11 +60,15 @@
     "gender": "male",
     "zodiac": "♐ Sagittarius",
     "images": [
-      "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1603415526960-f8fcd6b9e2e8?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80"
     ],
     "bio": "Marketing Enthusiast 💼 | Memer by night 🌙",
-    "interests": ["Stand-up Comedy", "Travel", "Marketing"],
+    "interests": [
+      "Stand-up Comedy",
+      "Travel",
+      "Marketing"
+    ],
     "createdAt": "2025-06-28T00:00:00.000Z"
   },
   {
@@ -63,11 +78,15 @@
     "gender": "female",
     "zodiac": "♉ Taurus",
     "images": [
-      "https://images.unsplash.com/photo-1502767089025-6572583495b9?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80"
     ],
     "bio": "Love sunsets & long walks ☀️",
-    "interests": ["Sunsets", "Long Walks", "Poetry"],
+    "interests": [
+      "Sunsets",
+      "Long Walks",
+      "Poetry"
+    ],
     "createdAt": "2025-06-28T00:00:00.000Z"
   },
   {
@@ -77,11 +96,15 @@
     "gender": "male",
     "zodiac": "♈ Aries",
     "images": [
-      "https://images.unsplash.com/photo-1546456073-670d0eafdf19?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1573497491208-6b1acb260507?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=800&q=80"
     ],
     "bio": "Future entrepreneur 💼 | Big fan of startups",
-    "interests": ["Startups", "Finance", "Tech"],
+    "interests": [
+      "Startups",
+      "Finance",
+      "Tech"
+    ],
     "createdAt": "2025-06-28T00:00:00.000Z"
   },
   {
@@ -91,11 +114,15 @@
     "gender": "female",
     "zodiac": "♎ Libra",
     "images": [
-      "https://images.unsplash.com/photo-1520975910017-2b937edcbb43?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1520813792240-56fc4a3765a7?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=800&q=80"
     ],
     "bio": "Fashion student with a creative soul 👗🎨",
-    "interests": ["Fashion", "Painting", "Music"],
+    "interests": [
+      "Fashion",
+      "Painting",
+      "Music"
+    ],
     "createdAt": "2025-06-28T00:00:00.000Z"
   },
   {
@@ -105,11 +132,15 @@
     "gender": "male",
     "zodiac": "♋ Cancer",
     "images": [
-      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1463453091185-61582044d556?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1521119989659-a83eee488004?auto=format&fit=crop&w=800&q=80"
     ],
     "bio": "UI/UX Designer | Coffee addict ☕",
-    "interests": ["Design", "Coffee", "Photography"],
+    "interests": [
+      "Design",
+      "Coffee",
+      "Photography"
+    ],
     "createdAt": "2025-06-28T00:00:00.000Z"
   },
   {
@@ -119,11 +150,15 @@
     "gender": "female",
     "zodiac": "♒ Aquarius",
     "images": [
-      "https://images.unsplash.com/photo-1588359374269-fc04eebdf9bd?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1520975910017-2b937edcbb43?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?auto=format&fit=crop&w=800&q=80"
     ],
     "bio": "Nature is my happy place 🌿",
-    "interests": ["Nature", "Hiking", "Camping"],
+    "interests": [
+      "Nature",
+      "Hiking",
+      "Camping"
+    ],
     "createdAt": "2025-06-28T00:00:00.000Z"
   },
   {
@@ -133,11 +168,15 @@
     "gender": "male",
     "zodiac": "♑ Capricorn",
     "images": [
-      "https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1502767089025-6572583495b9?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80"
     ],
     "bio": "Coding & cricket 🏏",
-    "interests": ["Cricket", "Coding", "Movies"],
+    "interests": [
+      "Cricket",
+      "Coding",
+      "Movies"
+    ],
     "createdAt": "2025-06-28T00:00:00.000Z"
   }
 ]

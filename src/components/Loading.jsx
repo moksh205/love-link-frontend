@@ -1,41 +1,28 @@
 import { motion } from "framer-motion";
+import { Heart } from "lucide-react";
 
-export default function Loading() {
+export default function Loading({ label = "Loading" }) {
   return (
-    <div className="flex justify-center items-center h-screen w-full bg-transparent">
-      <div className="relative flex items-center justify-center">
-        {/* Floating Hearts */}
-        {[...Array(5)].map((_, i) => (
-          <motion.div
-            key={i}
-            initial={{ y: 0, opacity: 0 }}
-            animate={{ y: [0, -30, 0], opacity: [0, 1, 0] }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              delay: i * 0.4,
-              ease: "easeInOut",
-            }}
-            className="absolute text-pink-500 text-3xl"
-            style={{
-              left: `${i * 20 - 40}px`,
-              top: `${Math.random() * 40 - 20}px`,
-            }}
-          >
-            ❤️
-          </motion.div>
-        ))}
-
-        {/* Spinner */}
-        <motion.div
-          className="w-20 h-20 rounded-full border-4 border-pink-500 border-t-transparent"
-          animate={{ rotate: 360 }}
-          transition={{ repeat: Infinity, duration: 1.2, ease: "linear" }}
-          style={{
-            boxShadow: "0 8px 20px rgba(255, 105, 180, 0.4)",
-          }}
+    <div
+      role="status"
+      aria-label={label}
+      className="flex min-h-[50vh] w-full flex-col items-center justify-center gap-4"
+    >
+      <div className="relative flex h-20 w-20 items-center justify-center">
+        <motion.span
+          className="absolute inset-0 rounded-full bg-pink-500/30"
+          animate={{ scale: [1, 1.6], opacity: [0.6, 0] }}
+          transition={{ duration: 1.4, repeat: Infinity, ease: "easeOut" }}
         />
+        <motion.div
+          className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-violet-500 shadow-lg shadow-pink-500/40"
+          animate={{ scale: [1, 1.08, 1] }}
+          transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Heart className="h-7 w-7 text-white" fill="currentColor" aria-hidden />
+        </motion.div>
       </div>
+      <p className="text-sm text-white/50">{label}…</p>
     </div>
   );
 }
