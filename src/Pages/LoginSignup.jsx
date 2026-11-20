@@ -528,7 +528,7 @@
 // }
 
 
-import { useState, memo } from "react";
+import { useState, useEffect, memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast, ToastContainer, Bounce } from "react-toastify";
 import { motion } from "framer-motion";
@@ -536,7 +536,8 @@ import "react-toastify/dist/ReactToastify.css";
 import Lottie from "lottie-react";
 import coupleAnimation from "../animations/couple.json";
 import Iridescence from "../components/Iridescence";
-import axiosInstance, { setUser } from "../utils/axios";
+import axiosInstance, { setUser, clearAuth } from "../utils/axios";
+import { isDemo, startDemo } from "../utils/demo";
 import Banned from "./Banned";
 import Maintenance from "./Maintenance";
 import { Eye, EyeOff } from "lucide-react";
@@ -568,6 +569,18 @@ export default function LoginSignup() {
   const [showNewPassword, setShowNewPassword] = useState(false);
 
   const navigate = useNavigate();
+
+  // Coming back to the auth page ends any running demo
+  useEffect(() => {
+    if (isDemo()) clearAuth();
+  }, []);
+
+  // 👀 Explore the app with fake data, no account needed
+  const handleDemo = () => {
+    startDemo();
+    toast.success("Demo mode on 🎉", { toastId: "auth-toast" });
+    setTimeout(() => navigate("/browse"), 600);
+  };
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -934,6 +947,21 @@ export default function LoginSignup() {
             {isLogin ? "Sign Up" : "Login"}
           </span>
         </div>
+
+        {/* 👀 Demo access */}
+        <div className="flex items-center gap-3 my-4 text-white/60 text-xs">
+          <div className="flex-1 h-px bg-white/20" />
+          or
+          <div className="flex-1 h-px bg-white/20" />
+        </div>
+        <motion.button
+          type="button"
+          onClick={handleDemo}
+          whileTap={{ scale: 0.97 }}
+          className="w-full py-3 rounded-xl border border-white/40 text-white font-semibold bg-white/10 hover:bg-white/20 transition"
+        >
+          👀 Try Demo (no account needed)
+        </motion.button>
       </motion.div>
     </AuthWrapper>
   );

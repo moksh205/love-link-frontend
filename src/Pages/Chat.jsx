@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import axiosInstance, { getUser } from "../utils/axios";
+import { isDemo, demoReply } from "../utils/demo";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import { FiArrowLeft } from "react-icons/fi";
@@ -82,7 +83,7 @@ export default function Chat({ myUserId }) {
 
   // WebSocket
   useEffect(() => {
-    if (!myUserId) return;
+    if (!myUserId || isDemo()) return;
 
     const socket = new SockJS(
       "https://love-link-1755966442032.azurewebsites.net/chat"
@@ -181,6 +182,17 @@ export default function Chat({ myUserId }) {
       receiverId: String(userId),
       content,
     };
+
+    // Demo mode: no server, so send a fake reply
+    if (isDemo()) {
+      setTimeout(() => {
+        setMessages((prev) =>
+          sortByTime([...prev, { text: demoReply(), sender: "them", timestamp: new Date().toISOString() }])
+        );
+        if (chatRef.current) smoothScrollTo(chatRef.current, chatRef.current.scrollHeight, 700);
+      }, 1200);
+      return;
+    }
 
     stompClientRef.current?.publish({
       destination: "/app/send",

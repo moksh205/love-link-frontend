@@ -1,5 +1,6 @@
 import axios from "axios";
 import { toast } from "react-toastify";
+import { isDemo, endDemo, demoAdapter } from "./demo";
 // import { ensureCsrfToken, getCsrfTokenFromCookie } from "./csrf";
 
 const BASE_URL = "https://love-link-1755966442032.azurewebsites.net/api";
@@ -164,6 +165,11 @@ const axiosInstance = axios.create({
 //   }
 // );
 
+// Demo mode: answer every request locally with fake data
+axiosInstance.interceptors.request.use((config) => {
+  if (isDemo()) config.adapter = demoAdapter;
+  return config;
+});
 
 axiosInstance.interceptors.response.use(
   (response) => {
@@ -244,7 +250,7 @@ axiosInstance.interceptors.response.use(
 
       try {
         // ✅ Use a separate axios instance to avoid interceptor loops
-        await axios.post(${BASE_URL}/users/refresh, {}, { withCredentials: true });
+        await axios.post(`${BASE_URL}/users/refresh`, {}, { withCredentials: true });
 
         // ✅ Retry the original request
         return axiosInstance(originalRequest);
@@ -375,14 +381,14 @@ export const getUser = () => {
 
 // Clear token and user info from memory and storage (e.g. on logout)
 export const clearAuth = () => {
-  accessToken = null;
+  endDemo();
   localStorage.removeItem("accessToken");
   localStorage.removeItem("user");
 };
 
 export const fetchProfile = async () => {
   try {
-    const response = await axiosInstance.get(/user-profiles/${getUser()}, {
+    const response = await axiosInstance.get(`/user-profiles/${getUser()}`, {
       // headers: {
       //   Authorization: Bearer ${getAccessToken()},
       // },
@@ -398,7 +404,7 @@ export const fetchProfile = async () => {
 
 export const fetchUser = async () => {
   try {
-    const response = await axiosInstance.get(/users/${getUser()}, {
+    const response = await axiosInstance.get(`/users/${getUser()}`, {
       // headers: {
       //   Authorization: Bearer ${getAccessToken()},
       // },
